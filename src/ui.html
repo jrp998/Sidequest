@@ -82,4 +82,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.compact-order{position
  .sketch-toolbar{padding-inline:6px}
  .sketch-toolbar button,.sketch-toolbar select,.sketch-menu summary{min-height:40px;padding:6px 8px}
 }
+
+.notes-row{touch-action:pan-y pinch-zoom}
+.notes-row:has(.inline-title-form){touch-action:auto}
+.notes-row.task-swiping{position:relative;overflow:hidden;isolation:isolate;border-radius:8px}
+.notes-row.task-swiping::before{
+ content:"Delete";position:absolute;inset:0 0 0 auto;width:calc(-1 * var(--task-swipe-x));
+ display:grid;place-items:center;overflow:hidden;color:white;background:#a33a44;
+ opacity:var(--task-swipe-opacity);font-size:13px;font-weight:600;pointer-events:none
+}
+.notes-row.task-swipe-ready::before{background:#842732}
+.notes-row.task-swiping>*{translate:var(--task-swipe-x) 0}
 </style></head><body><main id="app"></main><nav class="tabs"><div class="tabs-inner" id="tabs"></div></nav><div id="modal"></div><div id="toast" role="status" aria-live="polite"></div><script src="/app.js"></script></body></html>

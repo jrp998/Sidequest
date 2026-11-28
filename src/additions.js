@@ -64,10 +64,19 @@ function reviewDue(){showModal('<h2>Ready to revisit</h2>'+reviewIdeas(data).map
 function clearReview(k){const p=data.ideas.find(x=>x.id===k);p.revisit='';p.afterProject='';save();reviewDue()}
 let momentMinutes=10,momentContext='Any';
 function momentView(){const items=momentTasks(data,momentMinutes,momentContext);showModal(`<h2>Have a few minutes?</h2><div class="formpair"><div><label for="momentMinutes">Time</label><select id="momentMinutes" onchange="momentMinutes=+this.value;momentView()">${[5,10,15,30,60].map(n=>`<option value="${n}" ${n===momentMinutes?'selected':''}>${n} minutes</option>`).join('')}</select></div><div><label for="momentContext">Context</label><select id="momentContext" onchange="momentContext=this.value;momentView()">${['Any','Phone','Computer','Home','Errands'].map(c=>`<option ${c===momentContext?'selected':''}>${c}</option>`).join('')}</select></div></div>${items.length?taskList(items):'<p>No matching tasks. Add time and context when editing a task.</p>'}${btn('Back','closeModal()')}`)}
-function trashItem(collection,k){const item=data[collection].find(x=>x.id===k);if(!item)return;data.trash.push({id:id(),title:item.title,collection,record:clone(item),createdAt:Date.now()});data[collection]=data[collection].filter(x=>x.id!==k);save();closeModal();showToast('Moved to Recently deleted',()=>undoBoard())}
+function trashItem(collection,k,{dismiss=true}={}){
+ const item=data[collection].find(x=>x.id===k);
+ if(!item)return;
+ const entry={id:id(),title:item.title,collection,record:clone(item),createdAt:Date.now()};
+ data.trash.push(entry);
+ data[collection]=data[collection].filter(x=>x.id!==k);
+ save();
+ if(dismiss)closeModal();
+ showToast('Moved to Recently deleted',()=>restoreItem('trash',entry.id,false));
+}
 deleteTask=k=>trashItem('tasks',k);deleteIdea=k=>trashItem('ideas',k);deleteMovie=k=>trashItem('movies',k);
 function recovery(){showModal('<h2>Recovery</h2>'+['trash','archive'].map(group=>`<h3>${group==='trash'?'Recently deleted':'Archived captures'}</h3>${data[group].map(x=>`<div class="item"><span class="name">${esc(x.title)}</span>${btn('Restore',`restoreItem('${group}','${x.id}')`)}</div>`).join('')||'<p class="muted">Nothing here.</p>'}`).join('')+btn('Back','closeModal()'))}
-function restoreItem(group,k){const item=data[group].find(x=>x.id===k);if(!item)return;if(data[item.collection].some(x=>x.id===item.record.id))return showToast('This item already exists.');data[item.collection].push(item.record);data[group]=data[group].filter(x=>x.id!==k);save();recovery()}
+function restoreItem(group,k,showRecovery=true){const item=data[group].find(x=>x.id===k);if(!item)return;if(data[item.collection].some(x=>x.id===item.record.id))return showToast('This item already exists.');data[item.collection].push(item.record);data[group]=data[group].filter(x=>x.id!==k);save();if(showRecovery)recovery()}
 function findAnything(){showModal('<h2>Search everything</h2><label for="globalQuery">Tasks, ideas, captures and films</label><input class="field" id="globalQuery" oninput="searchResults(this.value)" autofocus><div id="searchResults"></div>'+btn('Back','closeModal()'))}
 function searchResults(q){q=q.trim().toLowerCase();document.getElementById('searchResults').innerHTML=q?['tasks','ideas','inbox','movies'].flatMap(k=>data[k].filter(x=>[x.title,x.notes,x.leftOff,x.nextAction].join(' ').toLowerCase().includes(q)).map(x=>`<button class="resume" onclick="${k==='inbox'?'reviewInbox('+data.inbox.indexOf(x)+')':(k==='tasks'?'openTask':k==='ideas'?'openIdea':'openMovie')+"('"+x.id+"')"}"><strong>${esc(x.title)}</strong><span>${k}</span></button>`)).join(''):''}
 exportData=()=>{const backup={app:'sidequest',format:2,exported:new Date().toISOString(),data:clone(data)};delete backup.data.settings.tmdbKey;const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sidequest-backup-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
