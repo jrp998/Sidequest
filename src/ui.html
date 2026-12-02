@@ -83,14 +83,72 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.compact-order{position
  .sketch-toolbar button,.sketch-toolbar select,.sketch-menu summary{min-height:40px;padding:6px 8px}
 }
 
-.notes-row{touch-action:pan-y pinch-zoom}
-.notes-row:has(.inline-title-form){touch-action:auto}
-.notes-row.task-swiping{position:relative;overflow:hidden;isolation:isolate;border-radius:8px}
-.notes-row.task-swiping::before{
- content:"Delete";position:absolute;inset:0 0 0 auto;width:calc(-1 * var(--task-swipe-x));
- display:grid;place-items:center;overflow:hidden;color:white;background:#a33a44;
- opacity:var(--task-swipe-opacity);font-size:13px;font-weight:600;pointer-events:none
+
+body[data-view="today"],body[data-view="tasks"]{--accent:#294ec7;min-height:100dvh}
+body.dark[data-view="today"],body.dark[data-view="tasks"]{
+ --paper:#1d232b;--card:#242c35;--ink:#f6f2e8;--muted:#aeb8c4;--line:#46515e;--sage:#323a30;--accent:#dbfa70
 }
-.notes-row.task-swipe-ready::before{background:#842732}
+body[data-view="today"] .compact-brand,body[data-view="tasks"] .compact-brand,
+body[data-view="today"] .panel-heading h2,body[data-view="tasks"] h1,
+body[data-view="tasks"] .task-group h3{font-family:system-ui,sans-serif;letter-spacing:-.04em;font-weight:750}
+body[data-view="today"] .home-layout{display:block;max-width:720px;margin-inline:auto}
+body[data-view="today"] .main-stack{display:flex;flex-direction:column;gap:20px}
+body[data-view="today"] .focus-panel{background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+body[data-view="today"] .focus-panel .panel-heading h2{font-size:clamp(42px,8vw,62px);line-height:1}
+body[data-view="today"] .focus-panel .pill{display:none}
+.today-date{color:var(--muted);margin:0 0 22px}
+.today-tools{color:var(--muted);margin:14px 0}
+.today-tools>summary{cursor:pointer;width:max-content;padding:8px 0}
+.today-tools>.side-stack{margin-top:12px}
+body[data-view="today"] .compact-capture{border-radius:999px;padding-inline:15px}
+body.dark[data-view="today"] .compact-capture{background:var(--accent);color:#1c2517}
+body.dark[data-view="today"] .tabs,body.dark[data-view="tasks"] .tabs{background:#232a33}
+body[data-view="today"] .today-list .notes-row,
+body[data-view="tasks"] .notes-row{position:relative;border-bottom:1px solid var(--line);min-height:54px;padding:6px 0}
+body[data-view="today"] .today-list .notes-list{border-top:1px solid var(--line)}
+.today-list .notes-slot:not(:has(.notes-editor)){height:0;min-height:0}
+.today-list .notes-slot:has(.notes-editor){height:auto;min-height:44px}
+.today-list .notes-slot .notes-insert{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+.today-list .notes-slot .notes-insert:focus-visible{position:relative;width:100%;height:24px;clip-path:none}
+.today-list .taskmeta{display:none}
+.today-list .task-title{font-weight:590}
+.today-list .task-options,.today-list .task-grip{opacity:0}
+.today-list .notes-row:is(:hover,:focus-within) :is(.task-options,.task-grip){opacity:1}
+.task-step-count{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.task-title{-webkit-touch-callout:none;user-select:none}
+.notes-row.task-held{background:var(--sage);border-radius:7px;outline:1px solid var(--accent)}
+.notes-row.task-swiping{overflow:hidden;isolation:isolate}
+.notes-row.task-swiping::before{
+ content:"Sublist";position:absolute;inset:0 0 0 auto;width:calc(-1 * var(--task-swipe-x));
+ display:grid;place-items:center;overflow:hidden;color:#202814;background:#dbfa70;
+ font-size:13px;font-weight:700;pointer-events:none
+}
 .notes-row.task-swiping>*{translate:var(--task-swipe-x) 0}
+.overlay:has(.task-menu){align-items:center;padding:14px}
+.sheet:has(.task-menu){max-width:520px;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 16px 60px #0006}
+.sheet:has(.task-menu) .sheet-grip{display:none}
+.task-menu-heading,.task-menu-line,.task-menu-actions,.task-step,.task-step label{display:flex;align-items:center;gap:8px}
+.task-menu-heading{justify-content:space-between}
+.task-menu-heading h2{margin:0;font:700 20px system-ui,sans-serif}
+.task-menu-line>input{flex:1;min-width:0;margin:0}
+.task-menu-line>button{flex:none}
+.task-menu-actions{flex-wrap:wrap;margin:10px 0}
+.task-menu .ghost{min-height:42px}
+.task-sublist{border-block:1px solid var(--line);padding:6px 0}
+.task-sublist>summary{cursor:pointer;padding:10px 0}
+.task-sublist>summary span{color:var(--muted);margin-left:4px;font-size:12px}
+.task-sublist form{margin:8px 0}
+.task-step{justify-content:space-between}
+.task-step label{margin:0;min-height:42px;overflow-wrap:anywhere}
+.task-step:has(input:checked) span{text-decoration:line-through;color:var(--muted)}
+.task-menu-delete{margin-top:7px;color:#a62e43}
+body.dark .task-menu-delete{color:#ffaab3}
+@media(max-width:580px){
+ body[data-view="today"] main{padding-bottom:calc(158px + env(safe-area-inset-bottom))}
+ body[data-view="today"] .compact-capture{position:fixed;z-index:12;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));min-height:44px}
+ body[data-view="today"]:has(.notes-editor) .compact-capture{position:static}
+ .today-list .task-options,.today-list .task-grip{width:1px;min-width:0;margin:0;padding:0;overflow:hidden}
+ .today-list :is(.task-options,.task-grip):focus-visible{width:36px;opacity:1}
+ .task-menu .field{font-size:16px}
+}
 </style></head><body><main id="app"></main><nav class="tabs"><div class="tabs-inner" id="tabs"></div></nav><div id="modal"></div><div id="toast" role="status" aria-live="polite"></div><script src="/app.js"></script></body></html>
