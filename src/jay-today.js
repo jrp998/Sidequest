@@ -55,15 +55,47 @@ function jayTodayHourIcon(hour) {
     ${icon || '–'}${hour.night && icon !== '🌙' ? '<small aria-hidden="true">🌙</small>' : ''}</span>`;
 }
 
+function jayTodayCurrentHour(now = new Date()) {
+  return Number(new Intl.DateTimeFormat('en-AU', {
+    timeZone: 'Australia/Sydney', hour: 'numeric', hourCycle: 'h23'
+  }).formatToParts(now).find(part => part.type === 'hour').value);
+}
+
+function jayTodayTileHour(time) {
+  const twelve = /^(1[0-2]|0?[1-9])(?::00)?\s*([ap])\.?m\.?$/i.exec(String(time).trim());
+  if (twelve) return Number(twelve[1]) % 12 + (twelve[2].toLowerCase() === 'p' ? 12 : 0);
+  const twentyFour = /^([01]?\d|2[0-3]):00$/.exec(String(time).trim());
+  return twentyFour ? Number(twentyFour[1]) : null;
+}
+
 function jayTodayHourStrip(hours, note, source) {
+  const now = jayTodayCurrentHour();
   return `<ul class="jay-hours" aria-label="Hourly conditions, temperatures, rain and wind" tabindex="0">
-    ${hours.map(hour => `<li${hour.night ? ' class="jay-hour-night"' : ''}>
-      <span>${esc(hour.time)}</span>${jayTodayHourIcon(hour)}<strong>${esc(hour.temperature ?? '–')}</strong>
+    ${hours.map(hour => {
+      const index = jayTodayTileHour(hour.time);
+      const current = index === now;
+      return `<li${hour.night ? ' class="jay-hour-night"' : ''}${index == null ? '' : ` data-hour="${index}"`}
+        ${current ? 'aria-current="time"' : ''}>
+      <span class="jay-hour-time">${esc(hour.time)}${current ? '<small>Now</small>' : ''}</span>${jayTodayHourIcon(hour)}<strong>${esc(hour.temperature ?? '–')}</strong>
       <span class="jay-hour-amount">${esc(hour.amount ?? 'Rain amount unavailable')}</span>
       <span class="jay-note">${hour.rain == null ? 'Chance unavailable' : esc(hour.rain) + ' chance'}</span>
       <span class="jay-hour-wind">${hour.wind ? `<span aria-hidden="true">≋</span> <span class="jay-visually-hidden">Wind </span>${esc(hour.wind)}` : 'Wind unavailable'}</span>
-    </li>`).join('')}</ul>
+    </li>`;
+    }).join('')}</ul>
     <p class="jay-note">${esc(note)}</p>${source}`;
+}
+
+function centerJayTodayHour(panel) {
+  const strip = panel.querySelector('.jay-hours');
+  if (!strip) return;
+  const now = jayTodayCurrentHour();
+  const tile = strip.querySelector('[aria-current="time"]') ||
+    Array.from(strip.querySelectorAll('[data-hour]')).reduce((closest, candidate) =>
+      !closest || Math.abs(Number(candidate.dataset.hour) - now) < Math.abs(Number(closest.dataset.hour) - now)
+        ? candidate : closest, null);
+  if (!tile) return;
+  const bounds = tile.getBoundingClientRect();
+  strip.scrollLeft += bounds.left + bounds.width / 2 - strip.getBoundingClientRect().left - strip.clientWidth / 2;
 }
 
 function jayTodayWeather(weather) {
@@ -83,7 +115,7 @@ function jayTodayHourlyValues(hourly, date) {
   const compass = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
   return hourly.time.flatMap((time, index) => {
     const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):00$/.exec(time);
-    if (!match || match[1] !== date || Number(match[2]) < 5) return [];
+    if (!match || match[1] !== date) return [];
     const hour = Number(match[2]);
     // Open-Meteo reports precipitation for the hour ending at each timestamp.
     // The tile labels the beginning of that hour.
@@ -122,6 +154,7 @@ async function loadJayTodayHourly(panel, date) {
     if (!hours.some(hour => hour.amount != null)) throw Error('Hourly rain unavailable');
     container.innerHTML = jayTodayHourStrip(hours, 'Rain amounts and chances apply to the hour starting at the time shown.',
       `<div class="jay-byline">${jayTodayLink('Open-Meteo hourly forecast', 'https://open-meteo.com/en/docs')}</div>`);
+    centerJayTodayHour(panel);
   } catch {
     const loading = container.querySelector('[role="status"]');
     if (loading) loading.textContent = 'Hourly forecast temporarily unavailable.';
@@ -187,6 +220,7 @@ async function openJayToday() {
     const result = await response.json();
     paper.querySelector('.jay-date').textContent = jayTodayDateLabel(result.issue?.edition_date || result.today);
     panel.innerHTML = jayTodayIssue(result);
+    centerJayTodayHour(panel);
     loadJayTodayHourly(panel, result.today);
     bindGrindPuzzle(panel, result.issue?.edition?.puzzle);
   } catch (error) {

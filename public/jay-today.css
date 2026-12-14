@@ -88,6 +88,7 @@ body:has(.jay-paper) { overflow: hidden; }
 .jay-weather-summary { font: 700 clamp(1.2rem, 4vw, 1.7rem)/1.1 Georgia, serif; }
 .jay-section .jay-rain-total { font: 14px/1.4 system-ui, sans-serif; }
 .jay-hours {
+  --jay-hour-width: 101px;
   display: flex;
   overflow-x: auto;
   margin: 10px 0 7px;
@@ -95,9 +96,14 @@ body:has(.jay-paper) { overflow: hidden; }
   list-style: none;
   scrollbar-width: thin;
 }
+.jay-hours:has([aria-current="time"])::before,
+.jay-hours:has([aria-current="time"])::after {
+  content: "";
+  flex: 0 0 max(0px, calc((100% - var(--jay-hour-width)) / 2));
+}
 .jay-hours li {
   display: grid;
-  flex: 0 0 101px;
+  flex: 0 0 var(--jay-hour-width);
   align-content: start;
   gap: 1px;
   padding: 4px 8px;
@@ -105,6 +111,9 @@ body:has(.jay-paper) { overflow: hidden; }
 }
 .jay-hours li.jay-hour-night { background: #e9eef3; }
 .jay-hours li:last-child { border-right: 0; }
+.jay-hours li[aria-current="time"] { outline: 2px solid var(--jay-accent); outline-offset: -2px; }
+.jay-hour-time { display: flex; justify-content: space-between; gap: 4px; }
+.jay-hour-time small { color: var(--jay-accent); font-weight: 750; }
 .jay-hours li strong { font-size: 18px; }
 .jay-hours .jay-hour-amount { font-weight: 750; color: var(--jay-accent); }
 .jay-hour-icon { display: flex; align-items: center; gap: 3px; font-size: 20px; min-height: 29px; }
