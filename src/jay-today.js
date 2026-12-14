@@ -23,12 +23,13 @@ function jayTodayHeadlinePhoto(image) {
   }
 }
 
-function jayTodayStory(story, lead = false) {
+function jayTodayStory(story, lead = false, saveable = false) {
   const access = story.access === 'paywalled' ? '<span class="jay-access">Subscription</span>' : '';
   return `<article class="jay-story"><h4>${esc(story.title)}</h4>
     ${lead === true ? jayTodayHeadlinePhoto(story.image) : ''}
     <p>${esc(story.summary)}</p>
-    <div class="jay-byline">${jayTodayLink(story.source || 'Read more', story.url)}${access}</div></article>`;
+    <div class="jay-byline">${jayTodayLink(story.source || 'Read more', story.url)}${access}
+      ${saveable === true ? grindReadButton(story) : ''}</div></article>`;
 }
 
 function jayTodayDateLabel(date) {
@@ -183,9 +184,9 @@ function jayTodayIssue({today, issue}) {
     ...entries.slice(0, 3 - tasks.length).map(jayTodayStory)
   ].join('') || '<p class="jay-note">Nothing on deck yet.</p>';
   const news = headlines.length
-    ? `<div class="jay-news-grid">${headlines.map((story, index) => jayTodayStory(story, index === 0)).join('')}</div>` : '';
+    ? `<div class="jay-news-grid">${headlines.map((story, index) => jayTodayStory(story, index === 0, true)).join('')}</div>` : '';
   const personal = (Array.isArray(picks) && picks.length ? picks : [pick])
-    .filter(Boolean).map(story => jayTodayStory(story)).join('');
+    .filter(Boolean).map(story => jayTodayStory(story, false, true)).join('');
   return `${date !== today ? '<p class="jay-status">Today’s edition is pending. The hourly forecast is for today.</p>' : ''}
     <div class="jay-brief">
       ${jayTodaySection('Albion Park weather', jayTodayWeather(date === today ? weather : null), 'jay-weather')}
@@ -196,6 +197,7 @@ function jayTodayIssue({today, issue}) {
       ${jayTodaySection('For Jay', personal, 'jay-pick')}
       ${jayTodaySection('A Moment at Home', home ? grindReflectiveText(home) : '', 'jay-home')}
     </div>
+    ${jayTodaySection('Mason, lately', grindMasonLately(), 'jay-mason')}
     ${jayTodaySection('Today’s Quote', quote?.text ? grindReflectiveText(quote.text, quote.author, quote.url) : '', 'grind-quote')}
     ${jayTodaySection('The Last Sip', grindPuzzleSetHtml(grindEditionPuzzles(edition)), 'jay-puzzle')}`;
 }
@@ -211,6 +213,11 @@ async function openJayToday() {
       <img src="/jaylie-grind-coast-masthead.webp" alt="" width="1350" height="450" fetchpriority="high">
       <p class="jay-date"></p>
     </header>
+    <div class="grind-edition-tools">
+      <button class="grind-tool grind-listen" type="button" hidden>▶ Listen to the edition</button>
+      <button class="grind-tool" type="button" onclick="openGrindSavedReads()">Saved reads</button>
+      <span class="jay-note grind-listen-status" role="status"></span>
+    </div>
     <div class="jay-edition" aria-busy="true"><p role="status">Opening your edition…</p></div>
   </div>`);
   const panel = document.querySelector('#modal .jay-edition');
@@ -222,6 +229,7 @@ async function openJayToday() {
     const result = await response.json();
     paper.querySelector('.jay-date').textContent = jayTodayDateLabel(result.issue?.edition_date || result.today);
     panel.innerHTML = jayTodayIssue(result);
+    bindGrindListen(paper, result.issue?.edition);
     centerJayTodayHour(panel);
     loadJayTodayHourly(panel, result.today);
     bindGrindPuzzleSet(panel, grindEditionPuzzles(result.issue?.edition));

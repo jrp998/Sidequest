@@ -1,5 +1,5 @@
 import {validSketchObjects} from './sketch-model.js';
-export const lists=['tasks','ideas','movies','inbox','trash','archive','grabItems','maintenance','sketches','reflections'];
+export const lists=['tasks','ideas','movies','inbox','trash','archive','grabItems','maintenance','sketches','reflections','savedReads','masonMoments'];
 export const clone=x=>JSON.parse(JSON.stringify(x));
 export const day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export function normalise(d){for(const k of lists)d[k]??=[];d.tasks.forEach((t,i)=>{if(!Number.isFinite(t.createdAt))t.createdAt=1700000000000+i*1000});d.tasks.forEach(t=>{if(t.today&&!t.todaySelectedOn)t.todaySelectedOn=day()});d.settings??={};delete d.settings.tmdbKey;return d}
