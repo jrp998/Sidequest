@@ -130,14 +130,8 @@ body:has(.jay-paper) { overflow: hidden; }
 .jay-news .jay-story { margin: 0; padding: 12px 0; border-top: 1px solid var(--jay-rule); }
 .jay-news .jay-story:first-child { padding-top: 0; border-top: 0; }
 .jay-news .jay-story:first-child h4 { font-size: clamp(1.8rem, 6vw, 3.1rem); line-height: 1.02; }
-.jay-story:has(.jay-headline-image:not([hidden])) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(96px, 31%, 210px);
-  align-items: start;
-  gap: clamp(8px, 2vw, 18px);
-}
-.jay-headline-image { margin: 0; }
-.jay-headline-image img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.jay-headline-image { margin: 12px 0; }
+.jay-headline-image img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .jay-headline-image figcaption { padding-top: 4px; color: var(--jay-muted); font: 10px/1.3 system-ui, sans-serif; }
 .jay-home { font-style: italic; }
 .jay-puzzle {

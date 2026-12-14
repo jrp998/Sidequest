@@ -25,10 +25,10 @@ function jayTodayHeadlinePhoto(image) {
 
 function jayTodayStory(story, lead = false) {
   const access = story.access === 'paywalled' ? '<span class="jay-access">Subscription</span>' : '';
-  return `<article class="jay-story"><div class="jay-story-copy"><h4>${esc(story.title)}</h4>
+  return `<article class="jay-story"><h4>${esc(story.title)}</h4>
+    ${lead === true ? jayTodayHeadlinePhoto(story.image) : ''}
     <p>${esc(story.summary)}</p>
-    <div class="jay-byline">${jayTodayLink(story.source || 'Read more', story.url)}${access}</div></div>
-    ${lead === true ? jayTodayHeadlinePhoto(story.image) : ''}</article>`;
+    <div class="jay-byline">${jayTodayLink(story.source || 'Read more', story.url)}${access}</div></article>`;
 }
 
 function jayTodayDateLabel(date) {
@@ -174,7 +174,7 @@ function jayTodayIssue({today, issue}) {
   if (!issue) return '<p class="jay-status">Today’s edition is pending. Check back shortly.</p>' +
     jayTodaySection('Albion Park weather', jayTodayWeather(null), 'jay-weather');
   const {edition_date: date, edition} = issue;
-  const {weather, events = [], headlines = [], pick, home, quote, puzzle} = edition;
+  const {weather, events = [], headlines = [], pick, picks, home, quote, puzzle} = edition;
   const entries = date === today ? events.slice(0, 3) : [];
   const tasks = data.tasks.filter(task => jayTodayAssignedTask(task, today))
     .slice(0, Math.max(0, 3 - Math.min(entries.length, 1)));
@@ -184,6 +184,8 @@ function jayTodayIssue({today, issue}) {
   ].join('') || '<p class="jay-note">Nothing on deck yet.</p>';
   const news = headlines.length
     ? `<div class="jay-news-grid">${headlines.map((story, index) => jayTodayStory(story, index === 0)).join('')}</div>` : '';
+  const personal = (Array.isArray(picks) && picks.length ? picks : [pick])
+    .filter(Boolean).map(story => jayTodayStory(story)).join('');
   return `${date !== today ? '<p class="jay-status">Today’s edition is pending. The hourly forecast is for today.</p>' : ''}
     <div class="jay-brief">
       ${jayTodaySection('Albion Park weather', jayTodayWeather(date === today ? weather : null), 'jay-weather')}
@@ -191,7 +193,7 @@ function jayTodayIssue({today, issue}) {
     </div>
     ${jayTodaySection('The Headlines', news, 'jay-news')}
     <div class="jay-features">
-      ${jayTodaySection('One for Jay', pick ? jayTodayStory(pick) : '', 'jay-pick')}
+      ${jayTodaySection('For Jay', personal, 'jay-pick')}
       ${jayTodaySection('A Moment at Home', home ? grindReflectiveText(home) : '', 'jay-home')}
     </div>
     ${jayTodaySection('Today’s Quote', quote?.text ? grindReflectiveText(quote.text, quote.author, quote.url) : '', 'grind-quote')}
@@ -206,7 +208,7 @@ async function openJayToday() {
     </nav>
     <header class="jay-masthead">
       <h2 class="jay-masthead-title">The Jaylie Grind</h2>
-      <img src="/jaylie-grind-masthead.webp" alt="" width="1536" height="512" fetchpriority="high">
+      <img src="/jaylie-grind-coast-masthead.webp" alt="" width="1350" height="450" fetchpriority="high">
       <p class="jay-date"></p>
     </header>
     <div class="jay-edition" aria-busy="true"><p role="status">Opening your edition…</p></div>
