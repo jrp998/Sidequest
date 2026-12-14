@@ -9,9 +9,23 @@ function todayReviewHtml(){const items=data.tasks.filter(t=>needsTodayReview(t))
 const flowSave=save;save=()=>{for(const t of data.tasks){if(t.today&&!t.todaySelectedOn)t.todaySelectedOn=day()}flowSave()};
 pin=key=>{const t=data.tasks.find(x=>x.id===key);if(!t)return;if(inToday(t)){t.today=false;if(t.planned&&t.planned<=day())t.planned=''}else{t.today=true;t.todaySelectedOn=day();t.todayReviewedOn=day()}save();showToast(inToday(t)?'Added to Today':'Removed from Today',()=>undoBoard())};
 toggleTask=key=>{const t=data.tasks.find(x=>x.id===key);if(!t)return;t.done=!t.done;t.completedOn=t.done?day():'';save();showToast(t.done?'Completed':'Reopened',()=>undoBoard())};
-const flowRender=render;render=()=>{flowRender();const shortcuts=document.querySelector('.compact-shortcuts'),focus=document.querySelector('.focus-panel');if(tab==='today'&&focus){if(shortcuts)focus.after(shortcuts);document.querySelector('.page-heading')?.remove();focus.querySelector('.panel-heading h2').textContent='Today';focus.querySelector('.panel-heading').insertAdjacentHTML('beforeend',compactOrderControl());focus.insertAdjacentHTML('beforeend',todayReviewHtml());document.querySelector('.all-tasks .backlog-tools')?.remove();document.querySelectorAll('.notes-hint').forEach(x=>x.remove());}const sync=document.querySelector('.workspace-sync');if(sync){sync.classList.add('quiet-sync');document.querySelector('.top').after(sync)}paintQuickAdd();paintInlineTitle();notesRestore();paintSaveStatus()};
+const flowRender=render;render=()=>{flowRender();const shortcuts=document.querySelector('.compact-shortcuts'),focus=document.querySelector('.focus-panel');if(tab==='today'&&focus){if(shortcuts)focus.after(shortcuts);document.querySelector('.page-heading')?.remove();focus.querySelector('.panel-heading h2').textContent='Today';focus.querySelector('.panel-heading').insertAdjacentHTML('beforeend',compactOrderControl());focus.insertAdjacentHTML('beforeend',todayReviewHtml());const searchIcon=document.querySelector('.all-tasks .search-wrap>span');if(searchIcon)searchIcon.innerHTML=chromeIcon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>');document.querySelectorAll('.notes-hint').forEach(x=>x.remove());}const sync=document.querySelector('.workspace-sync');if(sync){sync.classList.add('quiet-sync');if(tab==='today')document.getElementById('app').append(sync);else document.querySelector('.top').after(sync)}paintQuickAdd();paintInlineTitle();notesRestore();paintSaveStatus()};
 function saveStatusText(){if(preview)return 'Preview';if(deviceSaveState==='failed')return 'Device backup unavailable';if(blocked)return 'Review conflicting edits';if(savePaused)return 'Sync paused';if(pending||syncBusy){const offline=!navigator.onLine||/Offline|Not synced/i.test(syncLabel);return offline?(deviceSaveState==='saved'?'Saved on device · offline':'Offline · not yet saved on device'):'Saving…'}if(!navigator.onLine||/Offline/i.test(syncLabel))return deviceSaveState==='saved'?'Saved on device · offline':'Offline';return /Synced/i.test(syncLabel)?'Saved to cloud':syncLabel}
-function paintSaveStatus(){const el=document.getElementById('syncState');if(el){el.textContent=saveStatusText();el.setAttribute('role','status');el.title=deviceSaveState==='saved'?'Device backup available':deviceSaveState==='failed'?'Export a backup before closing':''}}
+function paintSaveStatus() {
+  const status = document.getElementById('syncState');
+  if (!status) return;
+  status.textContent = saveStatusText();
+  status.setAttribute('role','status');
+  status.title = deviceSaveState === 'saved' ? 'Device backup available'
+    : deviceSaveState === 'failed' ? 'Export a backup before closing' : '';
+  if (tab !== 'today') return;
+  const bar = status.closest('.quiet-sync');
+  const header = document.querySelector('#app .top');
+  if (!bar || !header) return;
+  const needsAttention = blocked || savePaused || deviceSaveState === 'failed' || !navigator.onLine || /Offline/i.test(syncLabel);
+  if (needsAttention && header.nextElementSibling !== bar) header.after(bar);
+  if (!needsAttention && bar.parentElement.lastElementChild !== bar) bar.parentElement.append(bar);
+}
 const flowSyncStatus=syncStatus;syncStatus=label=>{flowSyncStatus(label);paintSaveStatus()};
 window.addEventListener('online',()=>{if(pending)flushSave();else pollCloud()});
 window.addEventListener('offline',()=>{syncStatus('Offline');keepLocal()});

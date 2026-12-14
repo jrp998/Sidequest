@@ -258,7 +258,7 @@ render = () => {
       '<div class="card"><button class="ghost" type="button" onclick="openGrindReflections()">Reflections</button></div>');
   }
   if (tab !== 'today') return;
-  const anchor = document.querySelector('#app .quiet-sync') || document.querySelector('#app .top');
+  const anchor = document.querySelector('#app .top + .quiet-sync') || document.querySelector('#app .top');
   anchor?.insertAdjacentHTML('afterend', `<button class="card jay-tile" type="button" onclick="openJayToday()">
     <span><strong>The Jaylie Grind</strong><small>Weather, headlines and what’s on today</small></span>
     <span aria-hidden="true">→</span></button>`);

@@ -1,12 +1,12 @@
-// Sidequest application shell and responsive workspace.
+// SideQuest application shell and responsive workspace.
 const workspaceRender=render;
-const navPaths={today:'M4 5h16v15H4z M8 3v4 M16 3v4 M4 10h16',tasks:'M4 6l2 2 3-4 M12 6h8 M4 14l2 2 3-4 M12 14h8 M12 20h8',movies:'M3 5h18v15H3z M3 10h18 M8 5v5 M16 5v5',lab:'M9 3h6 M10 3v6L4 19q-1 2 2 2h12q3 0 2-2l-6-10V3 M8 15h8',more:'M4 6h16 M4 12h16 M4 18h16'};
+const navPaths={today:'M4 5h16v15H4z M8 3v4 M16 3v4 M4 10h16',tasks:'M5 5h14v14H5z M8 12l3 3 5-6',movies:'M4 10h16v10H4z M4 10 3 6l16-4 1 4z M7 5l3 3 M13 4l3 3',lab:'M9 3h6 M10 3v6L4 19q-1 2 2 2h12q3 0 2-2l-6-10V3 M8 15h8',more:'M5 12h.1M12 12h.1M19 12h.1'};
 const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${navPaths[k]}"/></svg>`;
 render=()=>{workspaceRender();document.body.dataset.view=tab;
  const app=document.getElementById('app'),top=app.querySelector('.top'),utility=app.querySelector('.utility'),sync=app.querySelector('.syncbar');
- document.querySelector('.nav-brand')?.remove();document.querySelector('.tabs').insertAdjacentHTML('afterbegin','<div class="nav-brand"><span class="brand-symbol">↗</span>Sidequest<small>YOUR PERSONAL WORKSPACE</small></div>');
+ document.querySelector('.nav-brand')?.remove();document.querySelector('.tabs').insertAdjacentHTML('afterbegin','<div class="nav-brand"><span class="brand-symbol">↗</span>SideQuest<small>YOUR PERSONAL WORKSPACE</small></div>');
  document.querySelectorAll('#tabs .tab').forEach((b,i)=>{const k=['today','tasks','movies','lab','more'][i];b.querySelector('b')?.remove();b.insertAdjacentHTML('afterbegin',icon(k));b.setAttribute('aria-current',k===tab?'page':'false')});
- top.innerHTML=`<div class="mobile-brand">Sidequest</div><div class="breadcrumb">Workspace <span>/</span> ${tab==='today'?'Today':tab==='lab'?'The Lab':tab==='more'?'Settings':tab==='movies'?'Watchlist':'Tasks'}</div><div class="header-tools"><button class="ghost" onclick="findAnything()" aria-label="Search everything">Search</button><button class="ghost" onclick="reviewInbox()">Inbox <span class="count">${data.inbox.length}</span></button><button class="btn" onclick="captureForm()">+ Capture</button></div>`;
+ top.innerHTML=`<div class="mobile-brand">SideQuest</div><div class="breadcrumb">Workspace <span>/</span> ${tab==='today'?'Today':tab==='lab'?'The Lab':tab==='more'?'Settings':tab==='movies'?'Watchlist':'Tasks'}</div><div class="header-tools"><button class="ghost" onclick="findAnything()" aria-label="Search everything">Search</button><button class="ghost" onclick="reviewInbox()">Inbox <span class="count">${data.inbox.length}</span></button><button class="btn" onclick="captureForm()">+ Capture</button></div>`;
  utility.remove();sync.querySelectorAll('button').forEach(b=>b.remove());sync.classList.add('workspace-sync');app.append(sync);
  if(historyUndo.length||historyRedo.length)sync.insertAdjacentHTML('beforeend',`<button class="ghost" onclick="undoBoard()" ${historyUndo.length?'':'disabled'}>Undo</button><button class="ghost" onclick="undoBoard(true)" ${historyRedo.length?'':'disabled'}>Redo</button>`);
  if(blocked)sync.insertAdjacentHTML('beforeend','<button class="btn" onclick="showConflicts()">Review edits</button>');
