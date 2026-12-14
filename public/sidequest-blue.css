@@ -90,20 +90,10 @@ body[data-view="today"] #app .notes-row input[type="checkbox"] {
 }
 body[data-view="today"] #app .notes-row .task-title { font-size: 16px; font-weight: 500; }
 body[data-view="today"] #app .notes-row .taskmeta { font-size: 12px; }
-body[data-view="today"] #app :is(.compact-order,.task-options,.task-grip,.mini-pin) {
+body[data-view="today"] #app :is(.compact-order,.mini-pin) {
   color: var(--muted);
 }
-body[data-view="today"] #app .notes-row :is(.task-options,.task-grip) {
-  min-width: 22px;
-  padding-inline: 2px;
-  opacity: .65;
-}
 body[data-view="today"] #app .notes-row .mini-pin { font-size: 10px; padding-inline: 3px; }
-body[data-view="today"] #app .notes-slot { min-height: 6px; }
-body[data-view="today"] #app .notes-insert { height: 10px; }
-body[data-view="today"] #app .notes-insert::before { top: 5px; }
-body[data-view="today"] #app .notes-insert span { line-height: 10px; padding-inline: 5px; }
-body[data-view="today"] #app .focus-panel .notes-insert::before { border-color: transparent; }
 body[data-view="today"] #app .quiet-sync { margin-top: 16px; }
 
 @media (max-width: 800px) {
@@ -124,3 +114,35 @@ body[data-view="today"] #app .quiet-sync { margin-top: 16px; }
   body[data-view="today"] #app :is(.deadline-panel,.compact-shortcuts) { order: 2; }
   body[data-view="today"] #app .side-stack > * { order: 3; }
 }
+
+.notes-insert {
+  display: block;
+  width: 100%;
+  min-height: 14px;
+  padding: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+}
+.notes-insert:not(:empty) { min-height: 36px; text-align: left; font-size: 13px; }
+.notes-insert:is(:hover,:focus-visible), .notes-insert:active { background: var(--sage); }
+.notes-row {
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.notes-row .inline-title-form input { user-select: text; }
+.notes-swiping { position: relative; overflow: hidden; background: var(--sage); border-radius: 6px; }
+.notes-swiping > * { translate: var(--swipe-offset, 0px) 0; }
+.notes-swiping::before {
+  position: absolute;
+  inset-block: 0;
+  display: grid;
+  align-items: center;
+  width: 64px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 650;
+}
+.notes-swipe-right::before { content: "Details"; left: 0; }
+.notes-swipe-left::before { content: "Remove"; right: 0; color: var(--ink); }
