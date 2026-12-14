@@ -3,7 +3,14 @@ const systemAppearance=window.matchMedia('(prefers-color-scheme: dark)');
 function applyAppearance(){const mode=data.settings.appearance||'system';document.body.classList.toggle('dark',mode==='dark'||mode==='system'&&systemAppearance.matches);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=document.body.classList.contains('dark')?'#181d20':'#f5f5ef'}
 function appearancePanel(){const selected=data.settings.appearance||'system';showModal(`<h2>Appearance</h2><p class="muted">System follows your device’s light and dark setting.</p><div class="actions">${[['system','System'],['light','Light'],['dark','Dark']].map(([key,name])=>`<button class="${selected===key?'btn':'ghost'}" aria-pressed="${selected===key}" onclick="data.settings.appearance='${key}';save();appearancePanel()">${name}</button>`).join('')}</div><button class="ghost" onclick="closeModal()">Back</button>`)}
 systemAppearance.addEventListener('change',applyAppearance);
-function compactWeather(){showModal('<h2>Weather</h2><div id="weather" class="card"><p class="muted">Loading Albion Park weather…</p></div><button class="ghost" onclick="closeModal()">Back</button>');loadWeather()}
+function compactWeather() {
+  showModal(`<h2>Weather</h2><div class="sidequest-weather">
+    <div class="sidequest-weather-summary"></div>
+    ${jayTodayWeather(null)}
+  </div><button class="ghost" type="button" onclick="closeModal()">Back</button>`);
+  const panel = document.querySelector('#modal .sidequest-weather');
+  if (panel) loadJayTodayHourly(panel, sydneyEditionDate());
+}
 const chromeIcon=path=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
 const weatherIcon=chromeIcon('<path d="M12 3v2M4 11H2M5 4l1.5 1.5M19 4l-1.5 1.5"/><path d="M8 14a5 5 0 1 1 9-4"/><path d="M8 20h11a3 3 0 0 0 0-6h-.5a4.5 4.5 0 0 0-8.6-1.2A3.6 3.6 0 0 0 8 20Z"/>');
 const appearanceIcon=chromeIcon('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 7v7"/><path d="M6 7h6v7H6z" fill="currentColor" stroke="none"/>');

@@ -139,19 +139,28 @@ function jayTodayHourlyValues(hourly, date) {
   });
 }
 
+async function fetchSideQuestWeather() {
+  const url = new URL('https://api.open-meteo.com/v1/forecast');
+  url.search = new URLSearchParams({
+    latitude: '-34.57', longitude: '150.78', timezone: 'Australia/Sydney',
+    current: 'temperature_2m,wind_speed_10m,weather_code,is_day',
+    daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,precipitation_probability_max',
+    hourly: 'temperature_2m,precipitation_probability,precipitation,weather_code,is_day,wind_speed_10m,wind_direction_10m',
+    wind_speed_unit: 'kmh', forecast_days: '2'
+  });
+  const response = await fetch(url, {signal: AbortSignal.timeout(8000)});
+  if (!response.ok) throw Error('Weather unavailable');
+  return response.json();
+}
+
 async function loadJayTodayHourly(panel, date) {
   const container = panel.querySelector('.jay-hourly');
   if (!container) return;
   try {
-    const url = new URL('https://api.open-meteo.com/v1/forecast');
-    url.search = new URLSearchParams({
-      latitude: '-34.57', longitude: '150.78', timezone: 'Australia/Sydney',
-      hourly: 'temperature_2m,precipitation_probability,precipitation,weather_code,is_day,wind_speed_10m,wind_direction_10m',
-      wind_speed_unit: 'kmh', forecast_days: '2'
-    });
-    const response = await fetch(url, {signal: AbortSignal.timeout(8000)});
-    if (!response.ok) throw Error('Weather unavailable');
-    const {hourly} = await response.json();
+    const forecast = await fetchSideQuestWeather();
+    const summary = panel.querySelector('.sidequest-weather-summary');
+    if (summary) summary.innerHTML = sideQuestWeatherSummary(forecast, date);
+    const {hourly} = forecast;
     const hours = jayTodayHourlyValues(hourly, date);
     if (!hours.some(hour => hour.amount != null)) throw Error('Hourly rain unavailable');
     container.innerHTML = jayTodayHourStrip(hours, 'Rain amounts and chances apply to the hour starting at the time shown.',

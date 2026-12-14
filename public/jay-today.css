@@ -145,6 +145,9 @@ body:has(.jay-paper) { overflow: hidden; }
 .jay-hour-icon small { font-size: 11px; }
 .jay-hour-wind { border-top: 1px solid var(--jay-rule); padding-top: 3px; margin-top: 3px; font-size: 12px; white-space: nowrap; }
 .jay-hourly { margin-top: 10px; }
+.sidequest-weather { --jay-rule: var(--line); --jay-accent: var(--ink); --jay-muted: var(--muted); margin-bottom: 14px; min-width: 0; }
+.sidequest-weather .jay-byline a { color: var(--ink); }
+.dark .sidequest-weather li.jay-hour-night { background: #29383e; }
 .jay-story + .jay-story { margin-top: 12px; }
 .grind-edition-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .grind-tool {
