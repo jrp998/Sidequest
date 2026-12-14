@@ -49,10 +49,14 @@ body:has(.jay-paper) { overflow: hidden; }
 }
 .jay-paper :focus-visible { outline: 2px solid var(--jay-accent); outline-offset: 3px; }
 .jay-masthead { text-align: center; }
-#modal .jay-masthead h2 {
-  margin: 12px 0 2px;
-  font: 700 clamp(2.35rem, 9.4vw, 6.4rem)/1 Georgia, 'Times New Roman', serif;
-  letter-spacing: -.075em;
+#modal .jay-masthead-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .jay-date {
   margin: 9px 0 13px;
@@ -64,11 +68,8 @@ body:has(.jay-paper) { overflow: hidden; }
 .jay-masthead img {
   display: block;
   width: 100%;
-  height: clamp(102px, 24vw, 174px);
+  height: auto;
   border-bottom: 3px double #25382e;
-  object-fit: cover;
-  object-position: center 62%;
-  filter: saturate(.38);
 }
 .jay-edition { padding-top: 14px; }
 .jay-brief, .jay-features { display: grid; gap: 12px 18px; }
@@ -105,6 +106,8 @@ body:has(.jay-paper) { overflow: hidden; }
 .jay-hours li:first-child { padding-left: 0; }
 .jay-hours li:last-child { border-right: 0; }
 .jay-hours li strong { font-size: 18px; }
+.jay-hours .jay-hour-amount { font-weight: 750; color: var(--jay-accent); }
+.jay-hourly { margin-top: 10px; }
 .jay-story + .jay-story { margin-top: 12px; }
 .jay-story h4 { margin: 0 0 4px; font: 700 1.23rem/1.15 Georgia, serif; }
 .jay-byline { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }

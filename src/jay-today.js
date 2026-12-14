@@ -21,21 +21,65 @@ function jayTodayDateLabel(date) {
   }).format(new Date(date + 'T12:00:00Z'));
 }
 
+function jayTodayHourStrip(hours, note, source) {
+  return `<ul class="jay-hours" aria-label="Hourly temperatures, rain amounts and chances" tabindex="0">
+    ${hours.map(hour => `<li>
+      <span>${esc(hour.time)}</span><strong>${esc(hour.temperature ?? '–')}</strong>
+      <span class="jay-hour-amount">${esc(hour.amount ?? 'Rain amount unavailable')}</span>
+      <span class="jay-note">${hour.rain == null ? 'Chance unavailable' : esc(hour.rain) + ' chance'}</span>
+    </li>`).join('')}</ul>
+    <p class="jay-note">${esc(note)}</p>${source}`;
+}
+
 function jayTodayWeather(weather) {
-  if (!weather) return '<p>Forecast unavailable.</p>';
-  const hours = weather.hours || [];
-  const hasAmounts = hours.some(hour => hour.amount != null && hour.amount !== '');
-  const forecast = hours.map(hour => `<li>
-    <span>${esc(hour.time)}</span><strong>${esc(hour.temperature ?? '–')}</strong>
-    <span>${hour.rain == null ? '–' : esc(hour.rain) + ' chance'}</span>
-    ${hasAmounts ? `<span>${esc(hour.amount || '–')}</span>` : ''}</li>`).join('');
-  return `<p class="jay-weather-summary">${esc(weather.summary)}</p>
+  const summary = weather ? `<p class="jay-weather-summary">${esc(weather.summary)}</p>
     <p class="jay-rain-total">${weather.total != null && weather.total !== ''
       ? `<strong>${esc(weather.total)}</strong> forecast rainfall` : 'Daily rainfall amount unavailable'}</p>
-    <p>${esc(weather.outlook)}</p>
-    ${forecast ? `<ul class="jay-hours" aria-label="Forecast times, temperatures, rain chances${hasAmounts ? ' and amounts' : ''}" tabindex="0">${forecast}</ul>` : ''}
-    ${weather.note ? `<p class="jay-note">${esc(weather.note)}</p>` : ''}
-    <div class="jay-byline">${jayTodayLink(weather.source || 'Forecast source', weather.url)}</div>`;
+    <p>${esc(weather.outlook)}</p>` : '';
+  const hourly = weather?.hourly === true && Array.isArray(weather.hours) && weather.hours.length;
+  const source = weather ? `<div class="jay-byline">${jayTodayLink(weather.source || 'Forecast source', weather.url)}</div>` : '';
+  return `${summary}${source}<div class="jay-hourly">${hourly
+    ? jayTodayHourStrip(weather.hours, weather.note || 'Rain amounts apply to the hour indicated.', '')
+    : '<p class="jay-note" role="status">Loading hourly forecast…</p>'}</div>`;
+}
+
+function jayTodayHourlyValues(hourly, date) {
+  const format = (value, unit) => Number.isFinite(value) ? value + unit : null;
+  return hourly.time.flatMap((time, index) => {
+    const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):00$/.exec(time);
+    if (!match || match[1] !== date || Number(match[2]) < 5) return [];
+    const hour = Number(match[2]);
+    // Open-Meteo reports precipitation for the hour ending at each timestamp.
+    // The tile labels the beginning of that hour.
+    return [{
+      time: (hour % 12 || 12) + (hour < 12 ? ' am' : ' pm'),
+      temperature: format(hourly.temperature_2m?.[index], '°C'),
+      rain: format(hourly.precipitation_probability?.[index + 1], '%'),
+      amount: format(hourly.precipitation?.[index + 1], ' mm')
+    }];
+  });
+}
+
+async function loadJayTodayHourly(panel, date) {
+  const container = panel.querySelector('.jay-hourly');
+  if (!container) return;
+  try {
+    const url = new URL('https://api.open-meteo.com/v1/forecast');
+    url.search = new URLSearchParams({
+      latitude: '-34.57', longitude: '150.78', timezone: 'Australia/Sydney',
+      hourly: 'temperature_2m,precipitation_probability,precipitation', forecast_days: '2'
+    });
+    const response = await fetch(url, {signal: AbortSignal.timeout(8000)});
+    if (!response.ok) throw Error('Weather unavailable');
+    const {hourly} = await response.json();
+    const hours = jayTodayHourlyValues(hourly, date);
+    if (!hours.some(hour => hour.amount != null)) throw Error('Hourly rain unavailable');
+    container.innerHTML = jayTodayHourStrip(hours, 'Rain amounts and chances apply to the hour starting at the time shown.',
+      `<div class="jay-byline">${jayTodayLink('Open-Meteo hourly forecast', 'https://open-meteo.com/en/docs')}</div>`);
+  } catch {
+    const loading = container.querySelector('[role="status"]');
+    if (loading) loading.textContent = 'Hourly forecast temporarily unavailable.';
+  }
 }
 
 function jayTodaySection(title, content, sectionClass) {
@@ -43,7 +87,8 @@ function jayTodaySection(title, content, sectionClass) {
 }
 
 function jayTodayIssue({today, issue}) {
-  if (!issue) return '<p class="jay-status">Today’s edition is pending. Check back shortly.</p>';
+  if (!issue) return '<p class="jay-status">Today’s edition is pending. Check back shortly.</p>' +
+    jayTodaySection('Albion Park weather', jayTodayWeather(null), 'jay-weather');
   const {edition_date: date, edition} = issue;
   const {weather, events = [], headlines = [], pick, home, quote, puzzle} = edition;
   const entries = date === today ? events.slice(0, 3) : [];
@@ -55,9 +100,9 @@ function jayTodayIssue({today, issue}) {
     ...entries.slice(0, 3 - tasks.length).map(jayTodayStory)
   ].join('') || '<p class="jay-note">Nothing on deck yet.</p>';
   const news = headlines.length ? `<div class="jay-news-grid">${headlines.map(jayTodayStory).join('')}</div>` : '';
-  return `${date !== today ? '<p class="jay-status">Today’s edition is pending. Forecast below is from the previous edition.</p>' : ''}
+  return `${date !== today ? '<p class="jay-status">Today’s edition is pending. The hourly forecast is for today.</p>' : ''}
     <div class="jay-brief">
-      ${jayTodaySection('Albion Park weather', jayTodayWeather(weather), 'jay-weather')}
+      ${jayTodaySection('Albion Park weather', jayTodayWeather(date === today ? weather : null), 'jay-weather')}
       ${jayTodaySection('On Deck', onDeck, 'jay-agenda')}
     </div>
     ${jayTodaySection('The Headlines', news, 'jay-news')}
@@ -76,9 +121,9 @@ async function openJayToday() {
       <button class="jay-back" type="button" onclick="openGrindReflections()">Reflections</button>
     </nav>
     <header class="jay-masthead">
-      <h2>The Jaily Grind</h2>
+      <h2 class="jay-masthead-title">The Jaily Grind</h2>
+      <img src="/jaily-grind-masthead.webp" alt="" width="1536" height="512" fetchpriority="high">
       <p class="jay-date"></p>
-      <img src="/jay-today-masthead.webp" alt="" width="1280" height="427" fetchpriority="high">
     </header>
     <div class="jay-edition" aria-busy="true"><p role="status">Opening your edition…</p></div>
   </div>`);
@@ -91,6 +136,7 @@ async function openJayToday() {
     const result = await response.json();
     paper.querySelector('.jay-date').textContent = jayTodayDateLabel(result.issue?.edition_date || result.today);
     panel.innerHTML = jayTodayIssue(result);
+    loadJayTodayHourly(panel, result.today);
     bindGrindPuzzle(panel, result.issue?.edition?.puzzle);
   } catch (error) {
     panel.textContent = error.message || 'The Jaily Grind is temporarily unavailable.';
