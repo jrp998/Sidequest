@@ -25,11 +25,12 @@ function jayTodayHeadlinePhoto(image) {
 
 function jayTodayStory(story, lead = false, saveable = false) {
   const access = story.access === 'paywalled' ? '<span class="jay-access">Subscription</span>' : '';
+  const link = jayTodayLink(story.source || 'Read more', story.url);
+  const saveButton = saveable === true ? grindReadButton(story) : '';
   return `<article class="jay-story"><h4>${esc(story.title)}</h4>
     ${lead === true ? jayTodayHeadlinePhoto(story.image) : ''}
     <p>${esc(story.summary)}</p>
-    <div class="jay-byline">${jayTodayLink(story.source || 'Read more', story.url)}${access}
-      ${saveable === true ? grindReadButton(story) : ''}</div></article>`;
+    <div class="jay-byline">${saveButton ? `<span class="jay-source-inline">${link}${saveButton}</span>` : link}${access}</div></article>`;
 }
 
 function jayTodayDateLabel(date) {

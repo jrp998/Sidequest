@@ -164,6 +164,7 @@ body:has(.jay-paper) { overflow: hidden; }
 .jay-story h4 { margin: 0 0 4px; font: 700 1.23rem/1.15 Georgia, serif; }
 .jay-byline { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
 .jay-byline:empty { display: none; }
+.jay-source-inline { display: inline-flex; align-items: center; min-width: 0; }
 .jay-access { color: var(--jay-muted); }
 .jay-news { --jay-section-ink: #25382e; }
 .jay-news > h3 {
@@ -247,7 +248,7 @@ body:has(.jay-paper) { overflow: hidden; }
   cursor: pointer;
 }
 .grind-save-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-.grind-save-icon.is-saved svg { fill: currentColor; }
+.grind-save-icon.is-saved svg, .grind-save-icon[aria-pressed="true"] svg { fill: currentColor; }
 .grind-game-status { color: var(--jay-muted); }
 .grind-ladder { list-style: none; padding: 0; text-align: center; width: min(100%, 11rem); }
 .grind-ladder li { padding: 3px 0; }

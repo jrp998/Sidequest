@@ -1,4 +1,5 @@
 let grindSelection = null;
+const grindBookmarkGlyph = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>';
 
 document.addEventListener('selectionchange', () => {
   const selection = window.getSelection();
@@ -14,7 +15,7 @@ function grindReflectiveText(text, attribution, url) {
   return `<div class="grind-reflective"><blockquote><span class="grind-excerpt">${esc(text)}</span>&nbsp;<button
     class="grind-save-icon" type="button" aria-label="Save excerpt to Reflections" title="Save excerpt to Reflections"
     onpointerdown="captureGrindSelection(this)" onclick="saveGrindExcerpt(this)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+      ${grindBookmarkGlyph}
     </button></blockquote>
     ${attribution ? `<div class="jay-byline">${jayTodayLink(attribution, url) || esc(attribution)}</div>` : ''}
     <span class="jay-visually-hidden" role="status"></span>

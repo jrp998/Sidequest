@@ -11,8 +11,9 @@ function grindReadButton(story) {
   const item = {url,title:String(story.title || '').slice(0,1000),
     notes:String(story.summary || '').slice(0,30000),source:String(story.source || '').slice(0,200)};
   const saved = data.savedReads.some(read => read.url === url);
-  return `<button class="grind-tool" type="button" aria-pressed="${saved}"
-    data-grind-read="${esc(JSON.stringify(item))}" onclick="toggleGrindRead(this)">${saved ? 'Saved' : 'Save read'}</button>`;
+  return `<button class="grind-save-icon" type="button" aria-pressed="${saved}" aria-label="Save article"
+    title="${saved ? 'Remove from Saved reads' : 'Save to Saved reads'}"
+    data-grind-read="${esc(JSON.stringify(item))}" onclick="toggleGrindRead(this)">${grindBookmarkGlyph}</button>`;
 }
 
 function toggleGrindRead(button) {
@@ -28,7 +29,7 @@ function syncGrindReadButtons() {
   document.querySelectorAll('[data-grind-read]').forEach(button => {
     const saved = data.savedReads.some(read => read.url === JSON.parse(button.dataset.grindRead).url);
     button.setAttribute('aria-pressed', String(saved));
-    button.textContent = saved ? 'Saved' : 'Save read';
+    button.title = saved ? 'Remove from Saved reads' : 'Save to Saved reads';
   });
 }
 window.addEventListener('popstate', syncGrindReadButtons);
