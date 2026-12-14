@@ -121,8 +121,8 @@ async function openJayToday() {
       <button class="jay-back" type="button" onclick="openGrindReflections()">Reflections</button>
     </nav>
     <header class="jay-masthead">
-      <h2 class="jay-masthead-title">The Jaily Grind</h2>
-      <img src="/jaily-grind-masthead.webp" alt="" width="1536" height="512" fetchpriority="high">
+      <h2 class="jay-masthead-title">The Jaylie Grind</h2>
+      <img src="/jaylie-grind-masthead.webp" alt="" width="1536" height="512" fetchpriority="high">
       <p class="jay-date"></p>
     </header>
     <div class="jay-edition" aria-busy="true"><p role="status">Opening your edition…</p></div>
@@ -132,14 +132,14 @@ async function openJayToday() {
   paper.querySelector('.jay-back').focus();
   try {
     const response = await fetch('/api/jay-today', {cache: 'no-store'});
-    if (!response.ok) throw Error(response.status === 401 ? 'Sign in again to read The Jaily Grind.' : 'The Jaily Grind is temporarily unavailable.');
+    if (!response.ok) throw Error(response.status === 401 ? 'Sign in again to read The Jaylie Grind.' : 'The Jaylie Grind is temporarily unavailable.');
     const result = await response.json();
     paper.querySelector('.jay-date').textContent = jayTodayDateLabel(result.issue?.edition_date || result.today);
     panel.innerHTML = jayTodayIssue(result);
     loadJayTodayHourly(panel, result.today);
     bindGrindPuzzle(panel, result.issue?.edition?.puzzle);
   } catch (error) {
-    panel.textContent = error.message || 'The Jaily Grind is temporarily unavailable.';
+    panel.textContent = error.message || 'The Jaylie Grind is temporarily unavailable.';
   } finally {
     panel.setAttribute('aria-busy', 'false');
   }
@@ -155,6 +155,6 @@ render = () => {
   if (tab !== 'today') return;
   const anchor = document.querySelector('#app .quiet-sync') || document.querySelector('#app .top');
   anchor?.insertAdjacentHTML('afterend', `<button class="card jay-tile" type="button" onclick="openJayToday()">
-    <span><strong>The Jaily Grind</strong><small>Weather, headlines and what’s on today</small></span>
+    <span><strong>The Jaylie Grind</strong><small>Weather, headlines and what’s on today</small></span>
     <span aria-hidden="true">→</span></button>`);
 };

@@ -32,7 +32,7 @@ function saveGrindExcerpt(button) {
   const container = button.parentElement;
   const source = container.querySelector('.grind-excerpt');
   const text = (grindSelection?.source === source ? grindSelection.text : source.textContent).trim();
-  const attribution = container.querySelector('.jay-byline')?.textContent.trim().replace(/\s*↗$/, '') || 'The Jaily Grind';
+  const attribution = container.querySelector('.jay-byline')?.textContent.trim().replace(/\s*↗$/, '') || 'The Jaylie Grind';
   const url = container.querySelector('a')?.getAttribute('href') || '';
   const status = container.querySelector('.grind-save-status');
   if (data.reflections.some(item => item.kind === 'excerpt' && item.text === text && item.title === attribution)) {
