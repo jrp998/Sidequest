@@ -220,7 +220,7 @@ async function openJayToday() {
     </nav>
     <header class="jay-masthead">
       <h2 class="jay-masthead-title">The Jaylie Grind</h2>
-      <img src="/jaylie-grind-coast-masthead.webp" alt="" width="1350" height="450" fetchpriority="high">
+      <img src="/jaylie-grind-blue-masthead.webp" alt="" width="1350" height="450" fetchpriority="high">
       <p class="jay-date"></p>
     </header>
     <div class="grind-edition-tools">

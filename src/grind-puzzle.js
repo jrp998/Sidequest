@@ -71,7 +71,7 @@ function grindPuzzleSetHtml(puzzles) {
       <button type="button" data-puzzle-step="1" aria-label="Next puzzle" aria-disabled="false">→</button>
     </div>
     <div class="grind-puzzle-track" tabindex="0" role="group" aria-label="Swipe or use the arrow keys to change puzzles">
-      ${puzzles.map((puzzle, index) => `<div class="grind-puzzle-slide" role="group" aria-label="Puzzle ${index + 1} of ${puzzles.length}"${index ? ' inert' : ''}>
+      ${puzzles.map((puzzle, index) => `<div class="grind-puzzle-slide" role="group" aria-label="Puzzle ${index + 1} of ${puzzles.length}"${index ? ' inert aria-hidden="true"' : ''}>
         <h4>${labels.get(puzzle.type) || 'Puzzle'}</h4>${grindPuzzleHtml(puzzle)}
       </div>`).join('')}
     </div>
@@ -93,7 +93,10 @@ function bindGrindPuzzleSet(panel, puzzles) {
     if (index === active) return;
     active = index;
     count.textContent = `${active + 1} of ${slides.length}`;
-    slides.forEach((slide, position) => { slide.inert = position !== active; });
+    slides.forEach((slide, position) => {
+      slide.inert = position !== active;
+      slide.setAttribute('aria-hidden', String(position !== active));
+    });
     buttons[0].setAttribute('aria-disabled', String(active === 0));
     buttons[1].setAttribute('aria-disabled', String(active === slides.length - 1));
   }

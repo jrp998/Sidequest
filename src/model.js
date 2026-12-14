@@ -1,7 +1,8 @@
+import {sydneyEditionDate} from './jay-today-date.js';
 import {validSketchObjects} from './sketch-model.js';
 export const lists=['tasks','ideas','movies','inbox','trash','archive','grabItems','maintenance','sketches','reflections','savedReads','masonMoments'];
 export const clone=x=>JSON.parse(JSON.stringify(x));
-export const day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+export const day=()=>sydneyEditionDate();
 export function normalise(d){for(const k of lists)d[k]??=[];d.tasks.forEach((t,i)=>{if(!Number.isFinite(t.createdAt))t.createdAt=1700000000000+i*1000});d.tasks.forEach(t=>{if(t.today&&!t.todaySelectedOn)t.todaySelectedOn=day()});d.settings??={};delete d.settings.tmdbKey;return d}
 export function dateOK(d){return !d||(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d)}
 export function imageOK(s){return typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(s)&&s.length<1500000}

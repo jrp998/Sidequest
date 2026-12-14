@@ -56,12 +56,15 @@ function removeGrindRead(key) {
 function grindMasonLately() {
   const daysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
   const format = new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short'});
-  const recent = data.masonMoments.filter(moment => moment.createdAt >= daysAgo)
+  const moments = data.masonMoments.filter(moment => Number.isFinite(moment.createdAt))
     .sort((a,b) => b.createdAt - a.createdAt);
-  const entries = recent.map(moment => `<li><time>${esc(format.format(moment.createdAt))}</time>
+  const entries = items => items.map(moment => `<li><time>${esc(format.format(moment.createdAt))}</time>
     <p>${esc(moment.notes)}</p></li>`).join('');
-  return `${entries ? `<ul class="grind-mason-moments">${entries}</ul>`
+  const recent = entries(moments.filter(moment => moment.createdAt >= daysAgo));
+  const older = entries(moments.filter(moment => moment.createdAt < daysAgo));
+  return `${recent ? `<ul class="grind-mason-moments">${recent}</ul>`
     : '<p class="jay-note">The last seven days of moments you save will show here.</p>'}
+    ${older ? `<details><summary>Earlier moments</summary><ul class="grind-mason-moments">${older}</ul></details>` : ''}
     <button class="grind-tool" type="button" onclick="openGrindMasonNote()">Remember this</button>`;
 }
 
