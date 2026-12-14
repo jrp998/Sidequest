@@ -1,8 +1,36 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {createWorker} from '../worker.mjs';
+import {sydneyEditionDate} from '../src/jay-today-date.js';
 const env={SUPABASE_URL:'https://example.supabase.co',SUPABASE_PUBLISHABLE_KEY:'public-test-key',ASSETS:{fetch:async()=>new Response('Static shell')}};
 const request=(method='GET',body,headers={})=>new Request('https://sidequest.example/api/state',{method,headers:{Origin:'https://sidequest.example',Cookie:'__Host-sq-access=test-access','Content-Type':'application/json',...headers},body:body===undefined?undefined:JSON.stringify(body)});
 const board={tasks:[],ideas:[],movies:[],settings:{}};
 const auth=()=>Response.json({id:'owner-one'});
+
+test('Jay Today uses the authenticated owner and the Sydney edition date', async () => {
+ const editionURL = 'https://sidequest.example/api/jay-today?user_id=another-owner';
+ const issue = {edition_date:'2026-12-14', edition:{home:'Listen together'}};
+ let queried = false;
+ const worker = createWorker(async (url, options) => {
+  if (url.endsWith('/user')) return auth();
+  queried = true;
+  assert.equal(options.headers.Authorization, 'Bearer test-access');
+  const upstream = new URL(url);
+  assert.equal(upstream.pathname, '/rest/v1/sidequest_editions');
+  assert.equal(upstream.searchParams.get('user_id'), 'eq.owner-one');
+  assert.equal(upstream.searchParams.get('edition_date'), 'lte.' + sydneyEditionDate());
+  assert.equal(upstream.searchParams.get('order'), 'edition_date.desc');
+  assert.equal(upstream.searchParams.get('limit'), '1');
+  return Response.json([issue]);
+ });
+ assert.equal((await worker.fetch(new Request(editionURL), env)).status, 401);
+ assert.equal(queried, false);
+ const response = await worker.fetch(new Request(editionURL, {
+  headers:{Cookie:'__Host-sq-access=test-access'}
+ }), env);
+ assert.equal(response.headers.get('cache-control'), 'no-store');
+ assert.deepEqual(await response.json(), {today:sydneyEditionDate(), issue});
+ assert.equal(sydneyEditionDate(new Date('2026-12-14T13:00:00Z')), '2026-12-15');
+ assert.equal(sydneyEditionDate(new Date('2026-06-14T13:00:00Z')), '2026-06-14');
+});
 test('public shell works before configuration; data endpoints fail closed',async()=>{const worker=createWorker(()=>{throw Error('unexpected network')});assert.equal((await worker.fetch(new Request('https://sidequest.example/'),env)).status,200);assert.equal((await worker.fetch(request(),{})).status,503);assert.equal((await worker.fetch(request('PUT',{},{Origin:'https://evil.example'}),env)).status,403);assert.equal((await worker.fetch(request('GET',undefined,{Cookie:''}),env)).status,401)});
 test('remote records use verified identity',async()=>{const worker=createWorker(async url=>url.endsWith('/user')?auth():Response.json({data:board,revision:7}));const r=await worker.fetch(request(),env);assert.deepEqual(await r.json(),{user:'owner-one',data:board,revision:7});assert.equal(r.headers.get('cache-control'),'no-store')});
 test('account spoof, malformed board and oversized request cannot save',async()=>{let writes=0;const worker=createWorker(async url=>{if(url.endsWith('/user'))return auth();writes++;return Response.json({revision:1})});assert.equal((await worker.fetch(request('PUT',{user:'another-owner',revision:0,data:board}),env)).status,403);assert.equal((await worker.fetch(request('PUT',{revision:0,data:{}}),env)).status,400);assert.equal((await worker.fetch(request('PUT',{revision:0,data:board},{'Content-Length':'8000001'}),env)).status,413);assert.equal(writes,0)});

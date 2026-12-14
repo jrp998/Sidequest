@@ -1,5 +1,6 @@
 import {validBoard} from './src/model.js';
 import {tmdbResponse} from './tmdb.mjs';
+import {sydneyEditionDate} from './src/jay-today-date.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const cookie=(name,value,age)=>`${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;
 const cookies=req=>Object.fromEntries((req.headers.get('Cookie')||'').split(';').filter(x=>x.includes('=')).map(x=>{const i=x.indexOf('=');return [x.slice(0,i).trim(),decodeURIComponent(x.slice(i+1))]}));
@@ -51,6 +52,23 @@ export function createWorker(fetcher=fetch){
     if(!allowed.ok)throw Error('Account check unavailable');
     if(!(await allowed.json()).length)return finish(json({error:'This account has not been enabled for Sidequest.'},403));
     return finish(await tmdbResponse(url,env.TMDB_READ_TOKEN,fetcher,json));
+   }
+   if(path==='/api/jay-today'&&req.method==='GET'){
+    const auth=await authenticate(req,env);
+    if(!auth)return clearSession(json({error:'Sign in'},401));
+    const date=sydneyEditionDate();
+    const query=new URLSearchParams({
+     select:'edition_date,edition',
+     user_id:'eq.'+auth.user.id,
+     edition_date:'lte.'+date,
+     order:'edition_date.desc',
+     limit:'1'
+    });
+    const response=await request(env,'/rest/v1/sidequest_editions?'+query,{token:auth.token});
+    const result=response.ok
+     ?json({today:date,issue:(await response.json())[0]??null})
+     :json({error:'Could not load Jay Today'},503);
+    return auth.session?setSession(result,auth.session):result;
    }
    if(path!=='/api/state'||!['GET','PUT'].includes(req.method))return json({error:'Not found'},404);
    const auth=await authenticate(req,env);if(!auth)return clearSession(json({error:'Sign in'},401));
