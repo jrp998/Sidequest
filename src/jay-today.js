@@ -70,7 +70,7 @@ function jayTodayTileHour(time) {
   return twentyFour ? Number(twentyFour[1]) : null;
 }
 
-function jayTodayHourStrip(hours, note, source) {
+function jayTodayHourStrip(hours, source = '') {
   const now = jayTodayCurrentHour();
   return `<ul class="jay-hours" aria-label="Hourly conditions, temperatures, rain and wind" tabindex="0">
     ${hours.map(hour => {
@@ -83,8 +83,7 @@ function jayTodayHourStrip(hours, note, source) {
       <span class="jay-note">${hour.rain == null ? 'Chance unavailable' : esc(hour.rain) + ' chance'}</span>
       <span class="jay-hour-wind">${hour.wind ? `<span aria-hidden="true">≋</span> <span class="jay-visually-hidden">Wind </span>${esc(hour.wind)}` : 'Wind unavailable'}</span>
     </li>`;
-    }).join('')}</ul>
-    <p class="jay-note">${esc(note)}</p>${source}`;
+    }).join('')}</ul>${source}`;
 }
 
 function centerJayTodayHour(panel) {
@@ -108,7 +107,7 @@ function jayTodayWeather(weather) {
   const hourly = weather?.hourly === true && Array.isArray(weather.hours) && weather.hours.length;
   const source = weather ? `<div class="jay-byline">${jayTodayLink(weather.source || 'Forecast source', weather.url)}</div>` : '';
   return `${summary}${source}<div class="jay-hourly">${hourly
-    ? jayTodayHourStrip(weather.hours, weather.note || 'Rain amounts apply to the hour indicated.', '')
+    ? jayTodayHourStrip(weather.hours)
     : '<p class="jay-note" role="status">Loading hourly forecast…</p>'}</div>`;
 }
 
@@ -163,7 +162,7 @@ async function loadJayTodayHourly(panel, date) {
     const {hourly} = forecast;
     const hours = jayTodayHourlyValues(hourly, date);
     if (!hours.some(hour => hour.amount != null)) throw Error('Hourly rain unavailable');
-    container.innerHTML = jayTodayHourStrip(hours, 'Rain amounts and chances apply to the hour starting at the time shown.',
+    container.innerHTML = jayTodayHourStrip(hours,
       `<div class="jay-byline">${jayTodayLink('Open-Meteo hourly forecast', 'https://open-meteo.com/en/docs')}</div>`);
     centerJayTodayHour(panel);
   } catch {
