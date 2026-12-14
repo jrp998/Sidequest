@@ -174,7 +174,7 @@ function jayTodayIssue({today, issue}) {
   if (!issue) return '<p class="jay-status">Today’s edition is pending. Check back shortly.</p>' +
     jayTodaySection('Albion Park weather', jayTodayWeather(null), 'jay-weather');
   const {edition_date: date, edition} = issue;
-  const {weather, events = [], headlines = [], pick, picks, home, quote, puzzle} = edition;
+  const {weather, events = [], headlines = [], pick, picks, home, quote} = edition;
   const entries = date === today ? events.slice(0, 3) : [];
   const tasks = data.tasks.filter(task => jayTodayAssignedTask(task, today))
     .slice(0, Math.max(0, 3 - Math.min(entries.length, 1)));
@@ -197,7 +197,7 @@ function jayTodayIssue({today, issue}) {
       ${jayTodaySection('A Moment at Home', home ? grindReflectiveText(home) : '', 'jay-home')}
     </div>
     ${jayTodaySection('Today’s Quote', quote?.text ? grindReflectiveText(quote.text, quote.author, quote.url) : '', 'grind-quote')}
-    ${jayTodaySection('The Last Sip', grindPuzzleHtml(puzzle), 'jay-puzzle')}`;
+    ${jayTodaySection('The Last Sip', grindPuzzleSetHtml(grindEditionPuzzles(edition)), 'jay-puzzle')}`;
 }
 
 async function openJayToday() {
@@ -224,7 +224,7 @@ async function openJayToday() {
     panel.innerHTML = jayTodayIssue(result);
     centerJayTodayHour(panel);
     loadJayTodayHourly(panel, result.today);
-    bindGrindPuzzle(panel, result.issue?.edition?.puzzle);
+    bindGrindPuzzleSet(panel, grindEditionPuzzles(result.issue?.edition));
   } catch (error) {
     panel.textContent = error.message || 'The Jaylie Grind is temporarily unavailable.';
   } finally {

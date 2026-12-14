@@ -54,6 +54,65 @@ function grindPuzzleHtml(puzzle) {
     ${puzzle.answer ? `<details><summary>Reveal answer</summary><p>${esc(puzzle.answer)}</p></details>` : ''}`;
 }
 
+function grindEditionPuzzles(edition) {
+  const puzzles = Array.isArray(edition?.puzzles)
+    ? edition.puzzles.filter(puzzle => typeof puzzle?.question === 'string' && puzzle.question.trim()).slice(0, 3)
+    : [];
+  return puzzles.length ? puzzles : edition?.puzzle?.question ? [edition.puzzle] : [];
+}
+
+function grindPuzzleSetHtml(puzzles) {
+  if (puzzles.length < 2) return grindPuzzleHtml(puzzles[0]);
+  const labels = new Map([['logic', 'Logic'], ['ladder', 'Word ladder'], ['crossword', 'Mini crossword'], ['riddle', 'Riddle']]);
+  return `<div class="grind-puzzle-set" role="group" aria-roledescription="carousel" aria-label="Daily puzzles">
+    <div class="grind-puzzle-nav">
+      <button type="button" data-puzzle-step="-1" aria-label="Previous puzzle" aria-disabled="true">←</button>
+      <span class="grind-puzzle-count" aria-live="polite">1 of ${puzzles.length}</span>
+      <button type="button" data-puzzle-step="1" aria-label="Next puzzle" aria-disabled="false">→</button>
+    </div>
+    <div class="grind-puzzle-track" tabindex="0" role="group" aria-label="Swipe or use the arrow keys to change puzzles">
+      ${puzzles.map((puzzle, index) => `<div class="grind-puzzle-slide" role="group" aria-label="Puzzle ${index + 1} of ${puzzles.length}"${index ? ' inert' : ''}>
+        <h4>${labels.get(puzzle.type) || 'Puzzle'}</h4>${grindPuzzleHtml(puzzle)}
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function bindGrindPuzzleSet(panel, puzzles) {
+  const track = panel.querySelector('.grind-puzzle-track');
+  if (!track) {
+    bindGrindPuzzle(panel, puzzles[0]);
+    return;
+  }
+  const slides = [...track.children];
+  slides.forEach((slide, index) => bindGrindPuzzle(slide, puzzles[index]));
+  const count = panel.querySelector('.grind-puzzle-count');
+  const buttons = [...panel.querySelectorAll('[data-puzzle-step]')];
+  let active = 0;
+  function update(index) {
+    if (index === active) return;
+    active = index;
+    count.textContent = `${active + 1} of ${slides.length}`;
+    slides.forEach((slide, position) => { slide.inert = position !== active; });
+    buttons[0].setAttribute('aria-disabled', String(active === 0));
+    buttons[1].setAttribute('aria-disabled', String(active === slides.length - 1));
+  }
+  function step(offset) {
+    const target = Math.max(0, Math.min(slides.length - 1, active + offset));
+    track.scrollLeft = target * track.clientWidth;
+    update(target);
+  }
+  track.addEventListener('scroll', () => {
+    if (track.clientWidth) update(Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / track.clientWidth))));
+  }, {passive:true});
+  buttons.forEach(button => button.addEventListener('click', () => step(Number(button.dataset.puzzleStep))));
+  track.addEventListener('keydown', event => {
+    if (event.target !== track || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    step(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+}
+
 function bindGrindPuzzle(panel, puzzle) {
   const form = panel.querySelector('.grind-game');
   if (!form) return;

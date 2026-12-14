@@ -168,6 +168,34 @@ body:has(.jay-paper) { overflow: hidden; }
 .jay-puzzle-question, .jay-puzzle details p { white-space: pre-wrap; }
 .jay-puzzle summary { cursor: pointer; width: fit-content; padding: 10px 3px; font: 700 13px/1.4 system-ui, sans-serif; }
 .jay-puzzle details p { margin: 4px 0 0; }
+.grind-puzzle-nav { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 10px; }
+.grind-puzzle-nav button {
+  width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--jay-rule);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--jay-section-ink);
+  font-size: 17px;
+}
+.grind-puzzle-nav button[aria-disabled="true"] { opacity: .45; }
+.grind-puzzle-count { font: 700 13px/1.4 system-ui, sans-serif; }
+.grind-puzzle-track {
+  display: flex;
+  align-items: flex-start;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.grind-puzzle-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 3px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.grind-puzzle-slide h4 { margin: 0 0 8px; }
 
 .jay-section .grind-reflective blockquote {
   margin: 0 0 7px;
