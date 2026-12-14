@@ -45,7 +45,7 @@ function jayTodaySection(title, content, sectionClass) {
 function jayTodayIssue({today, issue}) {
   if (!issue) return '<p class="jay-status">Today’s edition is pending. Check back shortly.</p>';
   const {edition_date: date, edition} = issue;
-  const {weather, events = [], headlines = [], pick, home, puzzle} = edition;
+  const {weather, events = [], headlines = [], pick, home, quote, puzzle} = edition;
   const entries = date === today ? events.slice(0, 3) : [];
   const tasks = data.tasks.filter(task => !task.done && (
     task.deadline === today || inToday(task, today)
@@ -55,8 +55,6 @@ function jayTodayIssue({today, issue}) {
     ...entries.slice(0, 3 - tasks.length).map(jayTodayStory)
   ].join('') || '<p class="jay-note">Nothing on deck yet.</p>';
   const news = headlines.length ? `<div class="jay-news-grid">${headlines.map(jayTodayStory).join('')}</div>` : '';
-  const puzzleContent = puzzle ? `<p class="jay-puzzle-question">${esc(puzzle.question)}</p>
-    <details><summary>Reveal answer</summary><p>${esc(puzzle.answer)}</p></details>` : '';
   return `${date !== today ? '<p class="jay-status">Today’s edition is pending. Forecast below is from the previous edition.</p>' : ''}
     <div class="jay-brief">
       ${jayTodaySection('Albion Park weather', jayTodayWeather(weather), 'jay-weather')}
@@ -65,18 +63,20 @@ function jayTodayIssue({today, issue}) {
     ${jayTodaySection('The Headlines', news, 'jay-news')}
     <div class="jay-features">
       ${jayTodaySection('One for Jay', pick ? jayTodayStory(pick) : '', 'jay-pick')}
-      ${jayTodaySection('A Moment at Home', home ? `<p>${esc(home)}</p>` : '', 'jay-home')}
+      ${jayTodaySection('A Moment at Home', home ? grindReflectiveText(home) : '', 'jay-home')}
     </div>
-    ${jayTodaySection('The Last Sip', puzzleContent, 'jay-puzzle')}`;
+    ${jayTodaySection('Today’s Quote', quote?.text ? grindReflectiveText(quote.text, quote.author, quote.url) : '', 'grind-quote')}
+    ${jayTodaySection('The Last Sip', grindPuzzleHtml(puzzle), 'jay-puzzle')}`;
 }
 
 async function openJayToday() {
   showModal(`<div class="jay-paper">
     <nav class="jay-reader-nav" aria-label="Newsletter navigation">
       <button class="jay-back" type="button" onclick="closeModal()">← SideQuest</button>
+      <button class="jay-back" type="button" onclick="openGrindReflections()">Reflections</button>
     </nav>
     <header class="jay-masthead">
-      <h2>Jay Today</h2>
+      <h2>The Jaily Grind</h2>
       <p class="jay-date"></p>
       <img src="/jay-today-masthead.webp" alt="" width="1280" height="427" fetchpriority="high">
     </header>
@@ -87,12 +87,13 @@ async function openJayToday() {
   paper.querySelector('.jay-back').focus();
   try {
     const response = await fetch('/api/jay-today', {cache: 'no-store'});
-    if (!response.ok) throw Error(response.status === 401 ? 'Sign in again to read Jay Today.' : 'Jay Today is temporarily unavailable.');
+    if (!response.ok) throw Error(response.status === 401 ? 'Sign in again to read The Jaily Grind.' : 'The Jaily Grind is temporarily unavailable.');
     const result = await response.json();
     paper.querySelector('.jay-date').textContent = jayTodayDateLabel(result.issue?.edition_date || result.today);
     panel.innerHTML = jayTodayIssue(result);
+    bindGrindPuzzle(panel, result.issue?.edition?.puzzle);
   } catch (error) {
-    panel.textContent = error.message || 'Jay Today is temporarily unavailable.';
+    panel.textContent = error.message || 'The Jaily Grind is temporarily unavailable.';
   } finally {
     panel.setAttribute('aria-busy', 'false');
   }
@@ -101,9 +102,13 @@ async function openJayToday() {
 const renderWithoutJayToday = render;
 render = () => {
   renderWithoutJayToday();
+  if (tab === 'more') {
+    document.querySelector('#app')?.insertAdjacentHTML('beforeend',
+      '<div class="card"><button class="ghost" type="button" onclick="openGrindReflections()">Reflections</button></div>');
+  }
   if (tab !== 'today') return;
   const anchor = document.querySelector('#app .quiet-sync') || document.querySelector('#app .top');
   anchor?.insertAdjacentHTML('afterend', `<button class="card jay-tile" type="button" onclick="openJayToday()">
-    <span><strong>Jay Today</strong><small>Weather, headlines and what’s on today</small></span>
+    <span><strong>The Jaily Grind</strong><small>Weather, headlines and what’s on today</small></span>
     <span aria-hidden="true">→</span></button>`);
 };

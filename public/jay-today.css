@@ -20,15 +20,15 @@ body:has(.jay-paper) { overflow: hidden; }
   padding: 0;
   overflow: auto;
   border-radius: 0;
-  background: #fbf4e5;
-  color: #25382e;
+  background: #fbfcfb;
+  color: #182720;
   box-shadow: none;
 }
 #modal .sheet:has(.jay-paper) > .sheet-grip { display: none; }
 .jay-paper {
-  --jay-rule: #a99f87;
-  --jay-muted: #536051;
-  --jay-accent: #874526;
+  --jay-rule: #aeb8b2;
+  --jay-muted: #4a5e53;
+  --jay-accent: #285843;
   width: min(100%, 58rem);
   margin: 0 auto;
   padding: 0 max(19px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(19px, env(safe-area-inset-left));
@@ -36,6 +36,7 @@ body:has(.jay-paper) { overflow: hidden; }
 }
 .jay-reader-nav {
   display: flex;
+  justify-content: space-between;
   padding-top: env(safe-area-inset-top);
   border-bottom: 1px solid var(--jay-rule);
 }
@@ -50,7 +51,7 @@ body:has(.jay-paper) { overflow: hidden; }
 .jay-masthead { text-align: center; }
 #modal .jay-masthead h2 {
   margin: 12px 0 2px;
-  font: 700 clamp(3.3rem, 12vw, 7.6rem)/.96 Georgia, 'Times New Roman', serif;
+  font: 700 clamp(2.35rem, 9.4vw, 6.4rem)/1 Georgia, 'Times New Roman', serif;
   letter-spacing: -.075em;
 }
 .jay-date {
@@ -67,6 +68,7 @@ body:has(.jay-paper) { overflow: hidden; }
   border-bottom: 3px double #25382e;
   object-fit: cover;
   object-position: center 62%;
+  filter: saturate(.38);
 }
 .jay-edition { padding-top: 14px; }
 .jay-brief, .jay-features { display: grid; gap: 12px 18px; }
@@ -119,11 +121,63 @@ body:has(.jay-paper) { overflow: hidden; }
   padding: 15px clamp(14px, 3vw, 22px);
   border: 1px solid var(--jay-rule);
   border-top: 3px double #25382e;
-  background: #f3e9d5;
+  background: #eef3ef;
 }
 .jay-puzzle-question, .jay-puzzle details p { white-space: pre-wrap; }
 .jay-puzzle summary { cursor: pointer; width: fit-content; padding: 10px 3px; font: 700 13px/1.4 system-ui, sans-serif; }
 .jay-puzzle details p { margin: 4px 0 0; }
+
+.grind-quote { border-top: 3px double #25382e; }
+.jay-section .grind-excerpt {
+  margin: 0 0 7px;
+  padding-left: 12px;
+  border-left: 2px solid var(--jay-rule);
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.grind-quote .grind-excerpt { font-size: clamp(1.25rem,4vw,1.7rem); }
+.grind-bookmark, .grind-save-status, .grind-game-status { font: 700 13px/1.4 system-ui, sans-serif; }
+.grind-bookmark {
+  min-height: 40px;
+  margin: 4px 8px 4px 0;
+  padding: 3px 10px;
+  color: var(--jay-accent);
+  background: transparent;
+  border: 1px solid var(--jay-rule);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.grind-save-status, .grind-game-status { color: var(--jay-muted); }
+.grind-ladder { list-style: none; padding: 0; text-align: center; width: min(100%, 11rem); }
+.grind-ladder li { padding: 3px 0; }
+.grind-ladder input { width: 100%; padding: 5px; text-align: center; letter-spacing: .22em; }
+.grind-game input:not([type="radio"]) { color: #182720; background: white; border: 1px solid var(--jay-rule); }
+.grind-choices { display: grid; gap: 5px; }
+#modal .grind-choices label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  margin: 0;
+  padding: 4px 6px;
+  background: #fbfcfb;
+  font-size: 15px;
+}
+.grind-crossword {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0,2.5rem));
+  gap: 2px;
+  margin: 12px 0;
+}
+#modal .grind-crossword label { position: relative; margin: 0; aspect-ratio: 1; }
+.grind-crossword label span { position: absolute; top: 2px; left: 3px; font: 10px/1 system-ui,sans-serif; }
+.grind-crossword input { width: 100%; height: 100%; padding: 3px 0 0; text-align: center; font-size: 17px; }
+.grind-block { aspect-ratio: 1; background: #263d30; }
+.grind-clues { padding-left: 18px; font: 14px/1.4 system-ui,sans-serif; }
+.grind-reflection-entry { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.grind-reflection-entry textarea, .grind-reflection-form textarea { display: block; width: 100%; margin-bottom: 6px; }
+.grind-saved-text { white-space: pre-wrap; }
 
 @media (min-width: 700px) {
   .jay-brief { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
