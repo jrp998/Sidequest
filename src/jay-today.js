@@ -9,54 +9,92 @@ function jayTodayLink(label, url) {
 }
 
 function jayTodayStory(story) {
+  const access = story.access === 'paywalled' ? '<span class="jay-access">Subscription</span>' : '';
   return `<article class="jay-story"><h4>${esc(story.title)}</h4>
-    <p>${esc(story.summary)}</p>${jayTodayLink(story.source || 'Read more', story.url)}</article>`;
+    <p>${esc(story.summary)}</p>
+    <div class="jay-byline">${jayTodayLink(story.source || 'Read more', story.url)}${access}</div></article>`;
+}
+
+function jayTodayDateLabel(date) {
+  return new Intl.DateTimeFormat('en-AU', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Sydney'
+  }).format(new Date(date + 'T12:00:00Z'));
+}
+
+function jayTodayWeather(weather) {
+  if (!weather) return '<p>Forecast unavailable.</p>';
+  const hours = weather.hours || [];
+  const hasAmounts = hours.some(hour => hour.amount != null && hour.amount !== '');
+  const forecast = hours.map(hour => `<li>
+    <span>${esc(hour.time)}</span><strong>${esc(hour.temperature ?? '–')}</strong>
+    <span>${hour.rain == null ? '–' : esc(hour.rain) + ' chance'}</span>
+    ${hasAmounts ? `<span>${esc(hour.amount || '–')}</span>` : ''}</li>`).join('');
+  return `<p class="jay-weather-summary">${esc(weather.summary)}</p>
+    <p class="jay-rain-total">${weather.total != null && weather.total !== ''
+      ? `<strong>${esc(weather.total)}</strong> forecast rainfall` : 'Daily rainfall amount unavailable'}</p>
+    <p>${esc(weather.outlook)}</p>
+    ${forecast ? `<ul class="jay-hours" aria-label="Forecast times, temperatures, rain chances${hasAmounts ? ' and amounts' : ''}" tabindex="0">${forecast}</ul>` : ''}
+    ${weather.note ? `<p class="jay-note">${esc(weather.note)}</p>` : ''}
+    <div class="jay-byline">${jayTodayLink(weather.source || 'Forecast source', weather.url)}</div>`;
+}
+
+function jayTodaySection(title, content, sectionClass) {
+  return content ? `<section class="jay-section ${sectionClass}"><h3>${title}</h3>${content}</section>` : '';
 }
 
 function jayTodayIssue({today, issue}) {
-  if (!issue) return '<p>Today’s edition is pending. Check back shortly.</p>';
+  if (!issue) return '<p class="jay-status">Today’s edition is pending. Check back shortly.</p>';
   const {edition_date: date, edition} = issue;
-  const dateLabel = new Intl.DateTimeFormat('en-AU', {
-    weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Australia/Sydney'
-  }).format(new Date(date + 'T12:00:00Z'));
   const {weather, events = [], headlines = [], pick, home, puzzle} = edition;
   const entries = date === today ? events.slice(0, 3) : [];
   const tasks = data.tasks.filter(task => !task.done && (
     task.deadline === today || inToday(task, today)
   )).slice(0, Math.max(0, 3 - Math.min(entries.length, 1)));
   const onDeck = [
-    ...tasks.map(task => `<p><strong>${esc(task.title)}</strong> <span class="muted">· SideQuest task</span></p>`),
+    ...tasks.map(task => `<p><strong>${esc(task.title)}</strong> <span class="jay-note">· SideQuest task</span></p>`),
     ...entries.slice(0, 3 - tasks.length).map(jayTodayStory)
-  ].join('') || '<p class="muted">Nothing on deck yet.</p>';
-  const forecast = (weather?.hours || []).map(hour => `<li>
-    <span>${esc(hour.time)}</span><strong>${esc(hour.temperature ?? '–')}</strong>
-    <span>${esc(hour.rain ?? '–')}</span></li>`).join('');
-  const sections = [
-    ['Albion Park weather', weather ? `<p><strong>${esc(weather.summary)}</strong></p>
-     <p>${esc(weather.outlook)}</p>${forecast ? `<ul class="jay-hours" aria-label="Forecast times, temperatures and rain chances" tabindex="0">${forecast}</ul>` : ''}
-     ${weather.note ? `<p class="sub muted">${esc(weather.note)}</p>` : ''}
-     ${jayTodayLink(weather.source || 'Forecast source', weather.url)}` : '<p>Forecast unavailable.</p>'],
-    ['On Deck', onDeck],
-    ['The Headlines', headlines.map(jayTodayStory).join('')],
-    ['One for Jay', pick ? jayTodayStory(pick) : ''],
-    ['A Moment at Home', home ? `<p>${esc(home)}</p>` : ''],
-    ['The Last Sip', puzzle ? `<p>${esc(puzzle.question)}</p>
-      <details><summary>Reveal answer</summary><p>${esc(puzzle.answer)}</p></details>` : '']
-  ];
-  return `<p class="jay-date muted">${esc(dateLabel)} · ${date === today ? 'Today’s edition' : 'Latest edition'}</p>
-    ${date !== today ? '<p>Today’s edition is pending. Forecast below is from the previous edition.</p>' : ''}
-    ${sections.filter(([, content]) => content).map(([title,content]) => `<section class="jay-section"><h3>${title}</h3>${content}</section>`).join('')}`;
+  ].join('') || '<p class="jay-note">Nothing on deck yet.</p>';
+  const news = headlines.length ? `<div class="jay-news-grid">${headlines.map(jayTodayStory).join('')}</div>` : '';
+  const puzzleContent = puzzle ? `<p class="jay-puzzle-question">${esc(puzzle.question)}</p>
+    <details><summary>Reveal answer</summary><p>${esc(puzzle.answer)}</p></details>` : '';
+  return `${date !== today ? '<p class="jay-status">Today’s edition is pending. Forecast below is from the previous edition.</p>' : ''}
+    <div class="jay-brief">
+      ${jayTodaySection('Albion Park weather', jayTodayWeather(weather), 'jay-weather')}
+      ${jayTodaySection('On Deck', onDeck, 'jay-agenda')}
+    </div>
+    ${jayTodaySection('The Headlines', news, 'jay-news')}
+    <div class="jay-features">
+      ${jayTodaySection('One for Jay', pick ? jayTodayStory(pick) : '', 'jay-pick')}
+      ${jayTodaySection('A Moment at Home', home ? `<p>${esc(home)}</p>` : '', 'jay-home')}
+    </div>
+    ${jayTodaySection('The Last Sip', puzzleContent, 'jay-puzzle')}`;
 }
 
 async function openJayToday() {
-  showModal('<div class="hrow"><h2>Jay Today</h2><button class="ghost" type="button" aria-label="Close Jay Today" onclick="closeModal()">✕</button></div><div class="jay-edition" aria-live="polite"><p>Opening your edition…</p></div>');
+  showModal(`<div class="jay-paper">
+    <nav class="jay-reader-nav" aria-label="Newsletter navigation">
+      <button class="jay-back" type="button" onclick="closeModal()">← SideQuest</button>
+    </nav>
+    <header class="jay-masthead">
+      <h2>Jay Today</h2>
+      <p class="jay-date"></p>
+      <img src="/jay-today-masthead.webp" alt="" width="1280" height="427" fetchpriority="high">
+    </header>
+    <div class="jay-edition" aria-busy="true"><p role="status">Opening your edition…</p></div>
+  </div>`);
   const panel = document.querySelector('#modal .jay-edition');
+  const paper = panel.closest('.jay-paper');
+  paper.querySelector('.jay-back').focus();
   try {
     const response = await fetch('/api/jay-today', {cache: 'no-store'});
     if (!response.ok) throw Error(response.status === 401 ? 'Sign in again to read Jay Today.' : 'Jay Today is temporarily unavailable.');
-    panel.innerHTML = jayTodayIssue(await response.json());
+    const result = await response.json();
+    paper.querySelector('.jay-date').textContent = jayTodayDateLabel(result.issue?.edition_date || result.today);
+    panel.innerHTML = jayTodayIssue(result);
   } catch (error) {
     panel.textContent = error.message || 'Jay Today is temporarily unavailable.';
+  } finally {
+    panel.setAttribute('aria-busy', 'false');
   }
 }
 
