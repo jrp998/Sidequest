@@ -76,12 +76,13 @@ function jayTodayHourStrip(hours, source = '') {
     ${hours.map(hour => {
       const index = jayTodayTileHour(hour.time);
       const current = index === now;
+      const label = index == null ? hour.time : (index % 12 || 12) + (index < 12 ? ' am' : ' pm');
       return `<li${hour.night ? ' class="jay-hour-night"' : ''}${index == null ? '' : ` data-hour="${index}"`}
         ${current ? 'aria-current="time"' : ''}>
-      <span class="jay-hour-time">${esc(hour.time)}${current ? '<small>Now</small>' : ''}</span>${jayTodayHourIcon(hour)}<strong>${esc(hour.temperature ?? '–')}</strong>
-      <span class="jay-hour-amount">${esc(hour.amount ?? 'Rain amount unavailable')}</span>
-      <span class="jay-note">${hour.rain == null ? 'Chance unavailable' : esc(hour.rain) + ' chance'}</span>
-      <span class="jay-hour-wind">${hour.wind ? `<span aria-hidden="true">≋</span> <span class="jay-visually-hidden">Wind </span>${esc(hour.wind)}` : 'Wind unavailable'}</span>
+      <span class="jay-hour-time">${esc(label)}${current ? '<small>Now</small>' : ''}</span>${jayTodayHourIcon(hour)}<strong>${esc(hour.temperature ?? '–')}</strong>
+      <span class="jay-hour-amount">${esc(hour.amount ?? '–')}</span>
+      <span class="jay-note">${hour.rain == null ? '–' : esc(hour.rain) + ' rain'}</span>
+      <span class="jay-hour-wind">${hour.wind ? `<span aria-hidden="true">≋</span> <span class="jay-visually-hidden">Wind </span>${esc(hour.wind)}` : '–'}</span>
     </li>`;
     }).join('')}</ul>${source}`;
 }
@@ -99,16 +100,26 @@ function centerJayTodayHour(panel) {
   strip.scrollLeft += bounds.left + bounds.width / 2 - strip.getBoundingClientRect().left - strip.clientWidth / 2;
 }
 
+function jayWeatherAtGlance(weather) {
+  const summary = typeof weather.summary === 'string' ? weather.summary : '';
+  // Older editions stored their headline numbers in a single sentence.
+  const low = weather.low ?? summary.match(/(-?\d+(?:\.\d+)?\s*°C?)\s+low\b/i)?.[1];
+  const high = weather.high ?? summary.match(/(-?\d+(?:\.\d+)?\s*°C?)\s+high\b/i)?.[1];
+  const rainWindow = weather.rainWindow ?? summary.match(/(?:main )?rain window\s*[:–—]?\s*([^·|]+)/i)?.[1]?.trim();
+  const stats = [['Low', low], ['High', high], ['Rain timing', rainWindow]].filter(([, value]) => value);
+  return `${stats.length ? `<dl class="jay-weather-glance">${stats.map(([label, value]) =>
+    `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`
+  ).join('')}</dl>` : summary ? `<p class="jay-weather-summary">${esc(summary)}</p>` : ''}
+  ${weather.total ? `<p class="jay-rain-total"><strong>${esc(weather.total)}</strong> forecast rainfall</p>` : ''}
+  ${weather.outlook ? `<p class="jay-weather-outlook">${esc(weather.outlook)}</p>` : ''}`;
+}
+
 function jayTodayWeather(weather) {
-  const summary = weather ? `<p class="jay-weather-summary">${esc(weather.summary)}</p>
-    <p class="jay-rain-total">${weather.total != null && weather.total !== ''
-      ? `<strong>${esc(weather.total)}</strong> forecast rainfall` : 'Daily rainfall amount unavailable'}</p>
-    <p>${esc(weather.outlook)}</p>` : '';
   const hourly = weather?.hourly === true && Array.isArray(weather.hours) && weather.hours.length;
   const source = weather ? `<div class="jay-byline">${jayTodayLink(weather.source || 'Forecast source', weather.url)}</div>` : '';
-  return `${summary}${source}<div class="jay-hourly">${hourly
+  return `${weather ? jayWeatherAtGlance(weather) : ''}<div class="jay-hourly">${hourly
     ? jayTodayHourStrip(weather.hours)
-    : '<p class="jay-note" role="status">Loading hourly forecast…</p>'}</div>`;
+    : '<p class="jay-note" role="status">Loading hourly forecast…</p>'}</div>${source}`;
 }
 
 function jayTodayHourlyValues(hourly, date) {
@@ -154,7 +165,7 @@ async function fetchSideQuestWeather() {
 
 async function loadJayTodayHourly(panel, date) {
   const container = panel.querySelector('.jay-hourly');
-  if (!container) return;
+  if (!container || container.querySelector('.jay-hours')) return;
   try {
     const forecast = await fetchSideQuestWeather();
     const summary = panel.querySelector('.sidequest-weather-summary');
@@ -218,23 +229,26 @@ async function openJayToday() {
       <button class="jay-back" type="button" onclick="openGrindReflections()">Reflections</button>
     </nav>
     <header class="jay-masthead">
-      <h2 class="jay-masthead-title">The Jaylie Grind</h2>
-      <img src="/jaylie-grind-blue-masthead.webp" alt="" width="1350" height="450" fetchpriority="high">
+      <h2 class="jay-masthead-title">The Jayly Grind</h2>
+      <div class="jay-masthead-art"><img src="/jaylie-grind-blue-masthead.webp" alt="" width="1350" height="450" fetchpriority="high"></div>
       <p class="jay-date"></p>
     </header>
     <div class="grind-edition-tools">
       <button class="grind-tool grind-listen" type="button" hidden>▶ Listen to the edition</button>
       <button class="grind-tool" type="button" onclick="openGrindSavedReads()">Saved reads</button>
+      <button class="grind-tool grind-push" type="button" hidden>Turn on edition alerts</button>
       <span class="jay-note grind-listen-status" role="status"></span>
+      <span class="jay-note grind-push-status" role="status"></span>
     </div>
     <div class="jay-edition" aria-busy="true"><p role="status">Opening your edition…</p></div>
   </div>`);
   const panel = document.querySelector('#modal .jay-edition');
   const paper = panel.closest('.jay-paper');
   paper.querySelector('.jay-back').focus();
+  bindGrindPush(paper);
   try {
     const response = await fetch('/api/jay-today', {cache: 'no-store'});
-    if (!response.ok) throw Error(response.status === 401 ? 'Sign in again to read The Jaylie Grind.' : 'The Jaylie Grind is temporarily unavailable.');
+    if (!response.ok) throw Error(response.status === 401 ? 'Sign in again to read The Jayly Grind.' : 'The Jayly Grind is temporarily unavailable.');
     const result = await response.json();
     paper.querySelector('.jay-date').textContent = jayTodayDateLabel(result.issue?.edition_date || result.today);
     panel.innerHTML = jayTodayIssue(result);
@@ -243,7 +257,7 @@ async function openJayToday() {
     loadJayTodayHourly(panel, result.today);
     bindGrindPuzzleSet(panel, grindEditionPuzzles(result.issue?.edition));
   } catch (error) {
-    panel.textContent = error.message || 'The Jaylie Grind is temporarily unavailable.';
+    panel.textContent = error.message || 'The Jayly Grind is temporarily unavailable.';
   } finally {
     panel.setAttribute('aria-busy', 'false');
   }
@@ -252,6 +266,12 @@ async function openJayToday() {
 const renderWithoutJayToday = render;
 render = () => {
   renderWithoutJayToday();
+  const url = new URL(location.href);
+  if (ready && !preview && url.searchParams.get('edition') === 'today') {
+    url.searchParams.delete('edition');
+    history.replaceState(history.state, '', url);
+    openJayToday();
+  }
   if (tab === 'more') {
     document.querySelector('#app')?.insertAdjacentHTML('beforeend',
       '<div class="card"><button class="ghost" type="button" onclick="openGrindReflections()">Reflections</button></div>');
@@ -259,6 +279,6 @@ render = () => {
   if (tab !== 'today') return;
   const anchor = document.querySelector('#app .top + .quiet-sync') || document.querySelector('#app .top');
   anchor?.insertAdjacentHTML('afterend', `<button class="card jay-tile" type="button" onclick="openJayToday()">
-    <span><strong>The Jaylie Grind</strong><small>Weather, headlines and what’s on today</small></span>
+    <span><strong>The Jayly Grind</strong><small>Weather, headlines and what’s on today</small></span>
     <span aria-hidden="true">→</span></button>`);
 };

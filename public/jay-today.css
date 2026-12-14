@@ -288,3 +288,55 @@ body:has(.jay-paper) { overflow: hidden; }
   .jay-features, .jay-news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jay-news .jay-story:first-child { grid-column: 1 / -1; max-width: 48rem; }
 }
+
+#modal .jay-masthead-title {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding-top: 0.16em;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  color: #08274b;
+  font: 800 clamp(1.85rem, 8.4vw, 5.1rem)/1.02 Georgia, serif;
+  letter-spacing: -0.065em;
+}
+.jay-masthead-art {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 6.5;
+}
+.jay-masthead .jay-masthead-art img {
+  position: absolute;
+  inset: auto 0 0;
+}
+.jay-weather-glance {
+  display: grid;
+  grid-template-columns: minmax(0, 0.76fr) minmax(0, 0.76fr) minmax(0, 1.5fr);
+  gap: 5px;
+  margin: 0 0 9px;
+  font-family: system-ui, sans-serif;
+}
+.jay-weather-glance > div {
+  padding: 8px 7px;
+  border: 1px solid #c9d9eb;
+  border-radius: 5px;
+  background: #fbfdff;
+}
+.jay-weather-glance dt { color: var(--jay-muted); font-size: 12px; font-weight: 650; }
+.jay-weather-glance dd { margin: 2px 0 0; color: #182f50; font-size: 20px; font-weight: 750; line-height: 1.1; }
+.jay-weather-glance > div:last-child dd { font-size: 15px; }
+.jay-section .jay-weather-outlook { color: var(--jay-muted); font: 13px/1.4 system-ui, sans-serif; }
+.jay-weather .jay-byline { margin-top: 7px; }
+.jay-hours { --jay-hour-width: 91px; gap: 4px; }
+.jay-hours li {
+  border: 1px solid var(--jay-rule);
+  border-radius: 6px;
+}
+.jay-hours li:last-child { border-right: 1px solid var(--jay-rule); }
+.jay-hours li[aria-current="time"] { outline-width: 2px; background: #daeafa; color: #162d50; }
+.jay-hours li[aria-current="time"] .jay-note { color: #365575; }
+.jay-hour-time { align-items: baseline; font-weight: 700; white-space: nowrap; }
+.jay-hour-amount { font-size: 13px; }
+.jay-hour-wind { font-size: 11px; }

@@ -83,3 +83,32 @@ test('TMDB lookup checks membership, keeps credentials server-side and limits pr
  assert(!JSON.stringify(details).includes('test-secret'));
  assert.equal(tmdbCalls, 2);
 });
+
+test('edition alert subscriptions require the signed-in account and an approved push service', async () => {
+ const endpoint = 'https://web.push.apple.com/abc';
+ const subscription = {endpoint, keys:{p256dh:'B'+'A'.repeat(86),auth:'A'.repeat(22)}};
+ const requests = [];
+ const push = (method, body, cookie = '__Host-sq-access=test-access') =>
+  new Request('https://sidequest.example/api/grind-push', {
+   method, headers:{Cookie:cookie, Origin:'https://sidequest.example'}, body:body && JSON.stringify(body)
+  });
+ const worker = createWorker(async (url, options) => {
+  if (url.endsWith('/user')) return auth();
+  requests.push([new URL(url).pathname, JSON.parse(options.body)]);
+  assert.equal(options.headers.Authorization, 'Bearer test-access');
+  return Response.json(url.endsWith('/sidequest_push_public_key') ? 'public-key' : null);
+ });
+ assert.equal((await worker.fetch(push('GET', null, ''), env)).status, 401);
+ assert.equal((await worker.fetch(push('POST', {
+  subscription:{...subscription,endpoint:'https://web.push.apple.com.attacker.example/abc'}
+ }), env)).status, 400);
+ assert.deepEqual(requests, []);
+ assert.deepEqual(await (await worker.fetch(push('GET'), env)).json(), {publicKey:'public-key'});
+ assert.equal((await worker.fetch(push('POST',{subscription,user_id:'another-owner'}), env)).status, 200);
+ assert.equal((await worker.fetch(push('DELETE',{endpoint}), env)).status, 200);
+ assert.deepEqual(requests, [
+  ['/rest/v1/rpc/sidequest_push_public_key',{}],
+  ['/rest/v1/rpc/sidequest_push_subscribe',{device:subscription}],
+  ['/rest/v1/rpc/sidequest_push_unsubscribe',{device_endpoint:endpoint}]
+ ]);
+});

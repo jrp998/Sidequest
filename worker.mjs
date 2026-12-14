@@ -1,5 +1,6 @@
 import {validBoard} from './src/model.js';
 import {tmdbResponse} from './tmdb.mjs';
+import {grindPushSubscription, isGrindPushEndpoint} from './supabase/functions/sidequest-grind-push/push-subscription.js';
 import {sydneyEditionDate} from './src/jay-today-date.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const cookie=(name,value,age)=>`${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;
@@ -53,6 +54,24 @@ export function createWorker(fetcher=fetch){
     if(!(await allowed.json()).length)return finish(json({error:'This account has not been enabled for Sidequest.'},403));
     return finish(await tmdbResponse(url,env.TMDB_READ_TOKEN,fetcher,json));
    }
+   if(path==='/api/grind-push'&&['GET','POST','DELETE'].includes(req.method)){
+    const auth=await authenticate(req,env);
+    if(!auth)return clearSession(json({error:'Sign in'},401));
+    const finish=response=>auth.session?setSession(response,auth.session):response;
+    const rpc=(name,body)=>request(env,'/rest/v1/rpc/'+name,{method:'POST',token:auth.token,body});
+    if(req.method==='GET'){
+     const response=await rpc('sidequest_push_public_key',{});
+     const publicKey=response.ok?await response.json():null;
+     return finish(publicKey?json({publicKey}):json({error:'Edition alerts unavailable'},response.status===403?403:503));
+    }
+    const body=await boundedJson(req,4096);
+    const subscription=grindPushSubscription(body?.subscription);
+    const response=req.method==='POST'
+     ?subscription&&await rpc('sidequest_push_subscribe',{device:subscription})
+     :isGrindPushEndpoint(body?.endpoint)&&await rpc('sidequest_push_unsubscribe',{device_endpoint:body.endpoint});
+    if(!response)return finish(json({error:'Invalid push subscription'},400));
+    return finish(response.ok?json({ok:true}):json({error:'Edition alerts unavailable'},response.status===403?403:503));
+   }
    if(path==='/api/jay-today'&&req.method==='GET'){
     const auth=await authenticate(req,env);
     if(!auth)return clearSession(json({error:'Sign in'},401));
@@ -67,7 +86,7 @@ export function createWorker(fetcher=fetch){
     const response=await request(env,'/rest/v1/sidequest_editions?'+query,{token:auth.token});
     const result=response.ok
      ?json({today:date,issue:(await response.json())[0]??null})
-     :json({error:'Could not load Jay Today'},503);
+     :json({error:'Could not load The Jayly Grind'},503);
     return auth.session?setSession(result,auth.session):result;
    }
    if(path!=='/api/state'||!['GET','PUT'].includes(req.method))return json({error:'Not found'},404);

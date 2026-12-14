@@ -36,7 +36,7 @@ function saveGrindExcerpt(button) {
   const container = button.closest('.grind-reflective');
   const source = container.querySelector('.grind-excerpt');
   const text = (grindSelection?.source === source ? grindSelection.text : source.textContent).trim();
-  const attribution = container.querySelector('.jay-byline')?.textContent.trim().replace(/\s*↗$/, '') || 'The Jaylie Grind';
+  const attribution = container.querySelector('.jay-byline')?.textContent.trim().replace(/\s*↗$/, '') || 'The Jayly Grind';
   const url = container.querySelector('a')?.getAttribute('href') || '';
   const status = container.querySelector('[role="status"]');
   button.classList.add('is-saved');

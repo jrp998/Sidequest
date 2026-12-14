@@ -107,7 +107,7 @@ function bindGrindListen(paper, edition) {
   }
   function play() {
     const blocks = [...paper.querySelectorAll('.jay-weather > p, .jay-agenda .jay-story, .jay-agenda > p, .jay-news .jay-story, .jay-pick .jay-story')];
-    const script = ['The Jaylie Grind.', ...blocks.map(block => {
+    const script = ['The Jayly Grind.', ...blocks.map(block => {
       const title = block.querySelector('h4');
       return title ? `${title.textContent}. ${block.querySelector('p')?.textContent || ''}` : block.textContent.trim();
     }).filter(Boolean)];
