@@ -114,12 +114,40 @@ function jayWeatherAtGlance(weather) {
   ${weather.outlook ? `<p class="jay-weather-outlook">${esc(weather.outlook)}</p>` : ''}`;
 }
 
+const jayTodayHourlySource = 'https://open-meteo.com/en/docs';
+
+function jayTodayWeatherSources(weather) {
+  const source = weather?.source || 'Forecast source';
+  const combined = /Bureau of Meteorology.*Open-Meteo/i.test(source);
+  const primary = jayTodayLink(combined ? 'Bureau of Meteorology · Daily forecast' : source, weather?.url);
+  const hourly = combined && weather?.hourly === true
+    ? jayTodayLink('Open-Meteo · Hourly forecast', jayTodayHourlySource) : '';
+  return `<details class="jay-weather-sources"${primary || hourly ? '' : ' hidden'}>
+    <summary aria-label="Weather sources" title="Weather sources">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 11v5m0-8h.01"/>
+      </svg>
+    </summary>
+    <div class="jay-weather-source-links">
+      <strong>Weather sources</strong>
+      ${primary}${hourly}
+    </div>
+  </details>`;
+}
+
 function jayTodayWeather(weather) {
   const hourly = weather?.hourly === true && Array.isArray(weather.hours) && weather.hours.length;
-  const source = weather ? `<div class="jay-byline">${jayTodayLink(weather.source || 'Forecast source', weather.url)}</div>` : '';
-  return `${weather ? jayWeatherAtGlance(weather) : ''}<div class="jay-hourly">${hourly
-    ? jayTodayHourStrip(weather.hours)
-    : '<p class="jay-note" role="status">Loading hourly forecast…</p>'}</div>${source}`;
+  return `<section class="jay-section jay-weather">
+    <header class="jay-weather-header">
+      <h3>Albion Park weather</h3>
+      ${jayTodayWeatherSources(weather)}
+    </header>
+    ${weather ? jayWeatherAtGlance(weather) : ''}
+    <div class="jay-hourly">${hourly
+      ? jayTodayHourStrip(weather.hours)
+      : '<p class="jay-note" role="status">Loading hourly forecast…</p>'}</div>
+  </section>`;
 }
 
 function jayTodayHourlyValues(hourly, date) {
@@ -173,8 +201,16 @@ async function loadJayTodayHourly(panel, date) {
     const {hourly} = forecast;
     const hours = jayTodayHourlyValues(hourly, date);
     if (!hours.some(hour => hour.amount != null)) throw Error('Hourly rain unavailable');
-    container.innerHTML = jayTodayHourStrip(hours,
-      `<div class="jay-byline">${jayTodayLink('Open-Meteo hourly forecast', 'https://open-meteo.com/en/docs')}</div>`);
+    const sources = container.closest('.jay-weather')?.querySelector('.jay-weather-sources');
+    const hourlyLink = jayTodayLink('Open-Meteo · Hourly forecast', jayTodayHourlySource);
+    if (sources) {
+      const links = sources.querySelector('.jay-weather-source-links');
+      if (!Array.from(links.querySelectorAll('a')).some(link => link.href === jayTodayHourlySource)) {
+        links.insertAdjacentHTML('beforeend', hourlyLink);
+      }
+      sources.hidden = false;
+    }
+    container.innerHTML = jayTodayHourStrip(hours, sources ? '' : `<div class="jay-byline">${hourlyLink}</div>`);
     centerJayTodayHour(panel);
   } catch {
     const loading = container.querySelector('[role="status"]');
@@ -193,7 +229,7 @@ function jayTodayAssignedTask(task, date) {
 
 function jayTodayIssue({today, issue}) {
   if (!issue) return '<p class="jay-status">Today’s edition is pending. Check back shortly.</p>' +
-    jayTodaySection('Albion Park weather', jayTodayWeather(null), 'jay-weather');
+    jayTodayWeather(null);
   const {edition_date: date, edition} = issue;
   const {weather, events = [], headlines = [], pick, picks, home, quote} = edition;
   const entries = date === today ? events.slice(0, 3) : [];
@@ -209,7 +245,7 @@ function jayTodayIssue({today, issue}) {
     .filter(Boolean).map(story => jayTodayStory(story, false, true)).join('');
   return `${date !== today ? '<p class="jay-status">Today’s edition is pending. The hourly forecast is for today.</p>' : ''}
     <div class="jay-brief">
-      ${jayTodaySection('Albion Park weather', jayTodayWeather(date === today ? weather : null), 'jay-weather')}
+      ${jayTodayWeather(date === today ? weather : null)}
       ${jayTodaySection('On Deck', onDeck, 'jay-agenda')}
     </div>
     ${jayTodaySection('The Headlines', news, 'jay-news')}
