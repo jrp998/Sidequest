@@ -21,12 +21,31 @@ function jayTodayDateLabel(date) {
   }).format(new Date(date + 'T12:00:00Z'));
 }
 
+function jayTodayCondition(code, night) {
+  if (code === 0) return night ? ['🌙', 'Clear night'] : ['☀️', 'Sunny'];
+  if (code === 1 || code === 2) return night ? ['☁️', 'Partly cloudy at night'] : ['🌤️', 'Partly sunny'];
+  if (code === 3) return ['☁️', night ? 'Cloudy at night' : 'Cloudy'];
+  if (code === 45 || code === 48) return ['🌫️', night ? 'Fog at night' : 'Fog'];
+  if (code >= 95) return ['⛈️', night ? 'Thunderstorms at night' : 'Thunderstorms'];
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86)
+    return ['🌨️', night ? 'Snow at night' : 'Snow'];
+  if (code >= 51) return ['🌧️', night ? 'Rain at night' : 'Rain'];
+  return night ? ['🌙', 'Night'] : ['', 'Condition unavailable'];
+}
+
+function jayTodayHourIcon(hour) {
+  const [icon, label] = jayTodayCondition(hour.code, hour.night);
+  return `<span class="jay-hour-icon" role="img" aria-label="${label}" title="${label}">
+    ${icon || '–'}${hour.night && icon !== '🌙' ? '<small aria-hidden="true">🌙</small>' : ''}</span>`;
+}
+
 function jayTodayHourStrip(hours, note, source) {
-  return `<ul class="jay-hours" aria-label="Hourly temperatures, rain amounts and chances" tabindex="0">
-    ${hours.map(hour => `<li>
-      <span>${esc(hour.time)}</span><strong>${esc(hour.temperature ?? '–')}</strong>
+  return `<ul class="jay-hours" aria-label="Hourly conditions, temperatures, rain and wind" tabindex="0">
+    ${hours.map(hour => `<li${hour.night ? ' class="jay-hour-night"' : ''}>
+      <span>${esc(hour.time)}</span>${jayTodayHourIcon(hour)}<strong>${esc(hour.temperature ?? '–')}</strong>
       <span class="jay-hour-amount">${esc(hour.amount ?? 'Rain amount unavailable')}</span>
       <span class="jay-note">${hour.rain == null ? 'Chance unavailable' : esc(hour.rain) + ' chance'}</span>
+      <span class="jay-hour-wind">${hour.wind ? `<span aria-hidden="true">≋</span> <span class="jay-visually-hidden">Wind </span>${esc(hour.wind)}` : 'Wind unavailable'}</span>
     </li>`).join('')}</ul>
     <p class="jay-note">${esc(note)}</p>${source}`;
 }
@@ -45,17 +64,27 @@ function jayTodayWeather(weather) {
 
 function jayTodayHourlyValues(hourly, date) {
   const format = (value, unit) => Number.isFinite(value) ? value + unit : null;
+  const compass = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
   return hourly.time.flatMap((time, index) => {
     const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):00$/.exec(time);
     if (!match || match[1] !== date || Number(match[2]) < 5) return [];
     const hour = Number(match[2]);
     // Open-Meteo reports precipitation for the hour ending at each timestamp.
     // The tile labels the beginning of that hour.
+    const nowCode = hourly.weather_code?.[index];
+    const nextCode = hourly.weather_code?.[index+1];
+    const wind = hourly.wind_speed_10m?.[index];
+    const degrees = hourly.wind_direction_10m?.[index];
+    const direction = wind > 0 && Number.isFinite(degrees)
+      ? compass[(Math.round(degrees / 22.5) % 16 + 16) % 16] + ' ' : '';
     return [{
       time: (hour % 12 || 12) + (hour < 12 ? ' am' : ' pm'),
       temperature: format(hourly.temperature_2m?.[index], '°C'),
       rain: format(hourly.precipitation_probability?.[index + 1], '%'),
-      amount: format(hourly.precipitation?.[index + 1], ' mm')
+      amount: format(hourly.precipitation?.[index + 1], ' mm'),
+      code: nextCode >= 51 || nowCode >= 51 ? nextCode ?? nowCode : nowCode,
+      night: hourly.is_day?.[index] === 0,
+      wind: Number.isFinite(wind) ? direction + Math.round(wind) + ' km/h' : null
     }];
   });
 }
@@ -67,7 +96,8 @@ async function loadJayTodayHourly(panel, date) {
     const url = new URL('https://api.open-meteo.com/v1/forecast');
     url.search = new URLSearchParams({
       latitude: '-34.57', longitude: '150.78', timezone: 'Australia/Sydney',
-      hourly: 'temperature_2m,precipitation_probability,precipitation', forecast_days: '2'
+      hourly: 'temperature_2m,precipitation_probability,precipitation,weather_code,is_day,wind_speed_10m,wind_direction_10m',
+      wind_speed_unit: 'kmh', forecast_days: '2'
     });
     const response = await fetch(url, {signal: AbortSignal.timeout(8000)});
     if (!response.ok) throw Error('Weather unavailable');
