@@ -11,16 +11,19 @@ document.addEventListener('selectionchange', () => {
 });
 
 function grindReflectiveText(text, attribution, url) {
-  return `<div class="grind-reflective"><blockquote class="grind-excerpt">${esc(text)}</blockquote>
+  return `<div class="grind-reflective"><blockquote><span class="grind-excerpt">${esc(text)}</span>&nbsp;<button
+    class="grind-save-icon" type="button" aria-label="Save excerpt to Reflections" title="Save excerpt to Reflections"
+    onpointerdown="captureGrindSelection(this)" onclick="saveGrindExcerpt(this)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+    </button></blockquote>
     ${attribution ? `<div class="jay-byline">${jayTodayLink(attribution, url) || esc(attribution)}</div>` : ''}
-    <button class="grind-bookmark" type="button" onpointerdown="captureGrindSelection(this)" onclick="saveGrindExcerpt(this)">Bookmark</button>
-    <span class="grind-save-status" role="status"></span>
+    <span class="jay-visually-hidden" role="status"></span>
   </div>`;
 }
 
 function captureGrindSelection(button) {
   const selection = window.getSelection();
-  const source = button.parentElement.querySelector('.grind-excerpt');
+  const source = button.closest('.grind-reflective').querySelector('.grind-excerpt');
   if (selection?.rangeCount && !selection.isCollapsed) {
     const range = selection.getRangeAt(0);
     grindSelection = source.contains(range.commonAncestorContainer)
@@ -29,12 +32,13 @@ function captureGrindSelection(button) {
 }
 
 function saveGrindExcerpt(button) {
-  const container = button.parentElement;
+  const container = button.closest('.grind-reflective');
   const source = container.querySelector('.grind-excerpt');
   const text = (grindSelection?.source === source ? grindSelection.text : source.textContent).trim();
   const attribution = container.querySelector('.jay-byline')?.textContent.trim().replace(/\s*↗$/, '') || 'The Jaylie Grind';
   const url = container.querySelector('a')?.getAttribute('href') || '';
-  const status = container.querySelector('.grind-save-status');
+  const status = container.querySelector('[role="status"]');
+  button.classList.add('is-saved');
   if (data.reflections.some(item => item.kind === 'excerpt' && item.text === text && item.title === attribution)) {
     status.textContent = 'Already in Reflections';
     return;
@@ -52,7 +56,7 @@ function grindReflectionEntries() {
     ${item.kind === 'excerpt' ? `<p class="sub muted">${jayTodayLink(item.title,item.url) || esc(item.title)}</p>` : ''}
     <label>Notes<textarea rows="2" maxlength="30000" data-reflection-note="${esc(item.id)}">${esc(item.notes || '')}</textarea></label>
     <button class="ghost" type="button" onclick="saveGrindReflectionNote('${esc(item.id)}')">Save notes</button>
-  </article>`).join('') || '<p class="muted">Bookmarks and notes will appear here.</p>';
+  </article>`).join('') || '<p class="muted">Saved excerpts and notes will appear here.</p>';
 }
 
 function openGrindReflections() {

@@ -8,11 +8,27 @@ function jayTodayLink(label, url) {
   }
 }
 
-function jayTodayStory(story) {
+function jayTodayHeadlinePhoto(image) {
+  if (typeof image?.url !== 'string') return '';
+  try {
+    const url = new URL(image.url);
+    if (url.protocol !== 'https:' || url.username || url.password) return '';
+    return `<figure class="jay-headline-image">
+      <img src="${esc(url.href)}" alt="${esc(image.alt || '')}" width="240" height="160"
+        loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('figure').hidden=true">
+      ${image.credit ? `<figcaption>${jayTodayLink(image.credit, image.sourceUrl) || esc(image.credit)}</figcaption>` : ''}
+    </figure>`;
+  } catch {
+    return '';
+  }
+}
+
+function jayTodayStory(story, lead = false) {
   const access = story.access === 'paywalled' ? '<span class="jay-access">Subscription</span>' : '';
-  return `<article class="jay-story"><h4>${esc(story.title)}</h4>
+  return `<article class="jay-story"><div class="jay-story-copy"><h4>${esc(story.title)}</h4>
     <p>${esc(story.summary)}</p>
-    <div class="jay-byline">${jayTodayLink(story.source || 'Read more', story.url)}${access}</div></article>`;
+    <div class="jay-byline">${jayTodayLink(story.source || 'Read more', story.url)}${access}</div></div>
+    ${lead === true ? jayTodayHeadlinePhoto(story.image) : ''}</article>`;
 }
 
 function jayTodayDateLabel(date) {
@@ -116,20 +132,25 @@ function jayTodaySection(title, content, sectionClass) {
   return content ? `<section class="jay-section ${sectionClass}"><h3>${title}</h3>${content}</section>` : '';
 }
 
+function jayTodayAssignedTask(task, date) {
+  return !task.done && (task.planned === date ||
+    (task.today && (task.todayReviewedOn || task.todaySelectedOn) === date));
+}
+
 function jayTodayIssue({today, issue}) {
   if (!issue) return '<p class="jay-status">Today’s edition is pending. Check back shortly.</p>' +
     jayTodaySection('Albion Park weather', jayTodayWeather(null), 'jay-weather');
   const {edition_date: date, edition} = issue;
   const {weather, events = [], headlines = [], pick, home, quote, puzzle} = edition;
   const entries = date === today ? events.slice(0, 3) : [];
-  const tasks = data.tasks.filter(task => !task.done && (
-    task.deadline === today || inToday(task, today)
-  )).slice(0, Math.max(0, 3 - Math.min(entries.length, 1)));
+  const tasks = data.tasks.filter(task => jayTodayAssignedTask(task, today))
+    .slice(0, Math.max(0, 3 - Math.min(entries.length, 1)));
   const onDeck = [
     ...tasks.map(task => `<p><strong>${esc(task.title)}</strong> <span class="jay-note">· SideQuest task</span></p>`),
     ...entries.slice(0, 3 - tasks.length).map(jayTodayStory)
   ].join('') || '<p class="jay-note">Nothing on deck yet.</p>';
-  const news = headlines.length ? `<div class="jay-news-grid">${headlines.map(jayTodayStory).join('')}</div>` : '';
+  const news = headlines.length
+    ? `<div class="jay-news-grid">${headlines.map((story, index) => jayTodayStory(story, index === 0)).join('')}</div>` : '';
   return `${date !== today ? '<p class="jay-status">Today’s edition is pending. The hourly forecast is for today.</p>' : ''}
     <div class="jay-brief">
       ${jayTodaySection('Albion Park weather', jayTodayWeather(date === today ? weather : null), 'jay-weather')}
