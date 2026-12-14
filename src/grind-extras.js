@@ -103,7 +103,8 @@ function bindGrindListen(paper, edition) {
     playback = null;
     observer?.disconnect();
     if (previous) synth.cancel();
-    button.textContent = '▶ Listen to the edition';
+    button.setAttribute('aria-pressed', 'false');
+    button.title = 'Listen to the edition';
   }
   function play() {
     const blocks = [...paper.querySelectorAll('.jay-weather > p, .jay-agenda .jay-story, .jay-agenda > p, .jay-news .jay-story, .jay-pick .jay-story')];
@@ -139,7 +140,8 @@ function bindGrindListen(paper, edition) {
     }
     observer = new MutationObserver(() => { if (!paper.isConnected) stop(); });
     observer.observe(document.getElementById('modal'),{childList:true});
-    button.textContent = '■ Stop listening';
+    button.setAttribute('aria-pressed', 'true');
+    button.title = 'Stop listening';
     status.textContent = '';
     next();
   }

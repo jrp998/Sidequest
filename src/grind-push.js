@@ -37,7 +37,7 @@ async function bindGrindPush(paper) {
     return;
   }
   const setSubscription = value => {
-    button.textContent = value ? 'Turn off edition alerts' : 'Turn on edition alerts';
+    button.title = value ? 'Turn off edition alerts' : 'Turn on edition alerts';
     button.setAttribute('aria-pressed', String(Boolean(value)));
   };
   try {

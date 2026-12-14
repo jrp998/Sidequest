@@ -161,6 +161,26 @@ body:has(.jay-paper) { overflow: hidden; }
   cursor: pointer;
 }
 .grind-tool[aria-pressed="true"] { background: #dfebfa; }
+.grind-toolbar-icon:not([hidden]) {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+}
+.grind-toolbar-icon svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.grind-push[aria-pressed="true"] .grind-bell-muted { display: none; }
+.grind-edition-tools [role="status"] { flex-basis: 100%; }
+.grind-edition-tools [role="status"]:empty { display: none; }
+
 .grind-mason-moments { margin: 0 0 10px; padding: 0; list-style: none; }
 .grind-mason-moments time { font: 700 12px/1.4 system-ui, sans-serif; color: var(--jay-muted); }
 .grind-mason-moments p { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -234,9 +234,21 @@ async function openJayToday() {
       <p class="jay-date"></p>
     </header>
     <div class="grind-edition-tools">
-      <button class="grind-tool grind-listen" type="button" hidden>▶ Listen to the edition</button>
-      <button class="grind-tool" type="button" onclick="openGrindSavedReads()">Saved reads</button>
-      <button class="grind-tool grind-push" type="button" hidden>Turn on edition alerts</button>
+      <button class="grind-tool grind-toolbar-icon grind-listen" type="button" aria-label="Listen to the edition"
+        aria-pressed="false" title="Listen to the edition" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+        </svg>
+      </button>
+      <button class="grind-tool grind-toolbar-icon" type="button" aria-label="Saved reads" title="Saved reads"
+        onclick="openGrindSavedReads()">${grindBookmarkGlyph}</button>
+      <button class="grind-tool grind-toolbar-icon grind-push" type="button" aria-label="Edition alerts"
+        aria-pressed="false" title="Turn on edition alerts" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 6-3 7-3 9h18c0-2-3-3-3-9m-8 12a2 2 0 0 0 4 0"/>
+          <path class="grind-bell-muted" d="m4 4 16 16"/>
+        </svg>
+      </button>
       <span class="jay-note grind-listen-status" role="status"></span>
       <span class="jay-note grind-push-status" role="status"></span>
     </div>
