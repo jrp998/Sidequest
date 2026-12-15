@@ -1,4 +1,4 @@
-const CACHE='sidequest-shell-5';
+const CACHE='sidequest-shell-6';
 const SHELL=['/','/app.js','/jay-today.css','/sidequest-blue.css'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);for(const p of SHELL){try{const r=await fetch(p,{cache:'reload'});if(r.ok&&!r.redirected)await c.put(p,r)}catch{}}await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('sidequest-shell-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
@@ -11,7 +11,7 @@ self.addEventListener('push', event => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return;
     await self.registration.showNotification('The Jayly Grind', {
       body: 'Your morning edition is ready.',
-      icon: '/sidequest-signpost-192.png',
+      icon: '/sidequest-signpost-inset-192.png',
       tag: 'jayly-grind-' + date
     });
   })());
