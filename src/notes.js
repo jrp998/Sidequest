@@ -155,14 +155,99 @@ function notesTaskKey(event) {
   if (!gesture&&event.button===2) openTask(title.closest('.notes-row').dataset.taskId);
  });
 })();
-// A dedicated handle avoids dismissing panels when scrolling or selecting text.
-(()=>{const show=showModal;showModal=html=>{show(html);const sheet=document.querySelector('#modal .sheet');if(!sheet||sheet.querySelector('.sheet-grip'))return;const handle=document.createElement('button');handle.className='sheet-grip';handle.type='button';handle.setAttribute('aria-label','Close panel – drag down or tap');handle.innerHTML='<span></span>';handle.onclick=()=>closeModal();sheet.prepend(handle);let gesture=null;
- const reset=()=>{sheet.style.transform='';sheet.style.transition='';gesture=null};
- handle.onpointerdown=e=>{if(e.button!==0)return;gesture={id:e.pointerId,y:e.clientY,dy:0};handle.setPointerCapture(e.pointerId);sheet.style.transition='none'};
- handle.onpointermove=e=>{if(!gesture||gesture.id!==e.pointerId)return;gesture.dy=Math.max(0,e.clientY-gesture.y);sheet.style.transform=`translateY(${gesture.dy}px)`};
- handle.onpointerup=e=>{if(!gesture||gesture.id!==e.pointerId)return;const dy=gesture.dy;reset();if(dy>70)closeModal();else if(dy>5){handle.onclick=null;setTimeout(()=>handle.onclick=()=>closeModal(),0)}};
- handle.onpointercancel=reset;
- }} )();
+// Keep the handle as an accessible tap-to-close control; swiping works on the whole sheet.
+(()=>{const show=showModal;showModal=html=>{show(html);const sheet=document.querySelector('#modal .sheet');if(!sheet||sheet.querySelector('.sheet-grip'))return;const handle=document.createElement('button');handle.className='sheet-grip';handle.type='button';handle.setAttribute('aria-label','Close panel – drag down or tap');handle.innerHTML='<span></span>';handle.onclick=()=>closeModal();sheet.prepend(handle);}})();
+// Pull to dismiss anywhere in a panel, without stealing normal scroll or dedicated controls.
+function installPanelDismiss(selector) {
+ const threshold=80, slop=8;
+ const protectedTarget='input,textarea,select,[contenteditable]:not([contenteditable="false"]),canvas,[draggable="true"],[role="slider"],.task-handle,.task-grip,.sketch-canvas,[data-no-panel-dismiss]';
+ let gesture=null, ignoreClickUntil=0;
+ const atTop=(target,panel)=>{
+  for(let el=target;el;el=el.parentElement){
+   if(el===panel||/auto|scroll|overlay/.test(getComputedStyle(el).overflowY)){
+    if(el.scrollTop>2) return false;
+   }
+   if(el===panel)return true;
+  }
+  return false;
+ };
+ function reset(){
+  if(gesture?.active){
+   const {panel,transform,transition}=gesture;
+   panel.style.transform=transform;
+   panel.style.transition=transition;
+  }
+  gesture=null;
+ }
+ function begin(event,point,id){
+  ignoreClickUntil=0;
+  reset();
+  const target=event.target.closest?.(selector)?event.target:null;
+  if(!target||target.closest(protectedTarget))return;
+  const panel=target.closest(selector);
+  // The dedicated drag handle still works even if the panel was scrolled.
+  const handle=!!target.closest('.sheet-grip,.modalhead');
+  if(!handle&&!atTop(target,panel))return;
+  gesture={panel,target,id,x:point.clientX,y:point.clientY,active:false,handle,dy:0,transform:panel.style.transform,transition:panel.style.transition};
+ }
+ function move(event,point,id){
+  const g=gesture;
+  if(!g||g.id!==id)return;
+  if(!g.panel.isConnected||g.target.closest('.task-held,.notes-dragging')||document.body.classList.contains('task-drag-active')){reset();return}
+  const dx=point.clientX-g.x,dy=point.clientY-g.y;
+  if(!g.active){
+   if(Math.abs(dx)<slop&&Math.abs(dy)<slop)return;
+   if(dy<=0||dy<Math.abs(dx)*1.25||(!g.handle&&!atTop(g.target,g.panel))||!event.cancelable){reset();return}
+   g.active=true;
+   g.panel.style.transition='none';
+  }
+  if(event.cancelable)event.preventDefault();
+  g.dy=Math.max(0,dy);
+  g.panel.style.transform='translateY('+g.dy+'px)';
+ }
+ function finish(event,point,id){
+  const g=gesture;
+  if(!g||g.id!==id)return;
+  const dy=point.clientY-g.y,dx=point.clientX-g.x;
+  const close=g.active&&dy>=threshold&&dy>=Math.abs(dx)*1.25&&g.panel.isConnected;
+  if(g.active){
+   if(event.cancelable)event.preventDefault();
+   ignoreClickUntil=Date.now()+350;
+  }
+  reset();
+  if(close)closeModal();
+ }
+ function touch(event,handler){
+  for(const point of event.changedTouches)handler(event,point,'touch-'+point.identifier);
+ }
+ document.addEventListener('touchstart',event=>{
+  if(event.touches.length!==1){reset();return}
+  touch(event,begin);
+ },{capture:true,passive:true});
+ document.addEventListener('touchmove',event=>touch(event,move),{capture:true,passive:false});
+ document.addEventListener('touchend',event=>touch(event,finish),{capture:true,passive:false});
+ document.addEventListener('touchcancel',reset,{capture:true,passive:true});
+ document.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='touch'&&event.button===0)begin(event,event,event.pointerId);
+ },true);
+ document.addEventListener('pointermove',event=>{
+  if(event.pointerType!=='touch')move(event,event,event.pointerId);
+ },{capture:true,passive:false});
+ document.addEventListener('pointerup',event=>{
+  if(event.pointerType!=='touch')finish(event,event,event.pointerId);
+ },true);
+ document.addEventListener('pointercancel',event=>{
+  if(event.pointerType!=='touch'&&gesture?.id===event.pointerId)reset();
+ },true);
+ window.addEventListener('blur',reset);
+ document.addEventListener('click',event=>{
+  if(event.detail&&Date.now()<ignoreClickUntil){
+   event.preventDefault();event.stopImmediatePropagation();ignoreClickUntil=0;
+  }
+ },true);
+}
+
+installPanelDismiss('#modal .sheet');
 
 function notesDetails(t,category,scope){const project=data.ideas.find(p=>p.id===t.projectId);const parts=[category==='*'&&t.category!=='Inbox'?t.category:'',scope!=='today'&&inToday(t)?'Today':'',project?.title,t.planned?'Plan '+t.planned:'',t.deadline?'Due '+t.deadline:'',t.minutes?t.minutes+' min':'',t.context&&t.context!=='Any'&&!(category==='*'&&(t.category||'').toLowerCase().includes(t.context.toLowerCase()))?t.context:''].filter(Boolean);const unique=[...new Set(parts)];return unique.length?'<small class="taskmeta">'+unique.map(esc).join(' · ')+'</small>':''}
 function compactOrderControl(){return `<label class="compact-order" title="Sort: ${data.settings.taskOrder==='manual'?'My order':'Order added'}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16m-4-4 4 4 4-4M16 20V4m-4 4 4-4 4 4"/></svg><select aria-label="Sort Today tasks" onchange="data.settings.taskOrder=this.value;save()"><option value="added" ${data.settings.taskOrder!=='manual'?'selected':''}>Order added</option><option value="manual" ${data.settings.taskOrder==='manual'?'selected':''}>My order</option></select></label>`}
