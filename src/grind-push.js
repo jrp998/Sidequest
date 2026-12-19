@@ -33,7 +33,7 @@ async function bindGrindPush(paper) {
   if (!grindPushSupported()) {
     if (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
-      status.textContent = 'Open SideQuest from your Home Screen to turn on edition notifications.';
+      status.textContent = 'In Safari, choose Share → Add to Home Screen. Open SideQuest from your Home Screen to enable edition alerts.';
     return;
   }
   const setSubscription = value => {
