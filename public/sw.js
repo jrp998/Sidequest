@@ -1,5 +1,5 @@
-const CACHE='sidequest-shell-8';
-const SHELL=['/','/app.js','/jay-today.css','/sidequest-blue.css'];
+const CACHE='sidequest-shell-9';
+const SHELL=['/','/app.js','/jay-today.css','/sidequest-blue.css','/grind-dashboard-coast.webp'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);for(const p of SHELL){try{const r=await fetch(p,{cache:'reload'});if(r.ok&&!r.redirected)await c.put(p,r)}catch{}}await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('sidequest-shell-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||e.request.method!=='GET'||!SHELL.includes(u.pathname)||(u.search&&!(u.pathname==='/'&&u.search==='?edition=today')))return;e.respondWith((async()=>{try{const r=await fetch(e.request);if(r.ok&&!r.redirected){const c=await caches.open(CACHE);await c.put(u.pathname,r.clone())}return r}catch{return await caches.match(u.pathname)||new Response('Open Sidequest online once before using it offline.',{status:503})}})())});

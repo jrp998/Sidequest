@@ -365,7 +365,6 @@ render = () => {
   }
   if (tab !== 'today') return;
   const anchor = document.querySelector('#app .top + .quiet-sync') || document.querySelector('#app .top');
-  anchor?.insertAdjacentHTML('afterend', `<button class="card jay-tile" type="button" onclick="openJayToday()">
-    <span><strong>The Jayly Grind</strong><small>Weather, headlines and what’s on today</small></span>
-    <span aria-hidden="true">→</span></button>`);
+  anchor?.insertAdjacentHTML('afterend', `<button class="card jay-tile jay-tile-editorial" type="button" onclick="openJayToday()">
+    <span class="jay-tile-copy"><strong>The Jayly Grind</strong><small>Your daily edition <span aria-hidden="true">›</span></small></span></button>`);
 };

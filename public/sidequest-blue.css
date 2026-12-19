@@ -146,3 +146,70 @@ body[data-view="today"] #app .quiet-sync { margin-top: 16px; }
 }
 .notes-swipe-right::before { content: "Details"; left: 0; }
 .notes-swipe-left::before { content: "Remove"; right: 0; color: var(--ink); }
+
+/* Compact lists: retain tap-to-insert, swipe, and 44px row actions. */
+#app .notes-list .notes-row{min-height:44px;padding-block:0;gap:8px;align-items:center}
+#app .notes-list .notes-insert:empty{min-height:7px;height:7px}
+#app .notes-list .notes-row .task-title{font-size:15px;line-height:1.32;padding:2px 0}
+#app .notes-list .notes-row .mini-pin{min-height:44px;padding:0 4px}
+#app .notes-list .notes-row .taskmeta{font-size:11px!important;line-height:1.2;margin-top:1px}
+#app .notes-list .notes-row input[type=checkbox]{flex:0 0 19px;width:19px;height:19px;margin:0}
+#app .task-group{margin:16px 0}
+#app .task-group-heading{padding:8px 0;margin:0}
+#app .task-group-heading .group-add{min-height:40px}
+#app .notes-list .notes-row:has(.inline-title-form){padding-block:5px}
+/* Rhythm-inspired maintenance: a single non-duplicated compact list. */
+#modal .sheet:has(.maint-rhythm){padding:16px 16px max(16px,env(safe-area-inset-bottom));max-height:94dvh}
+.maint-rhythm,.maint-edit{font:inherit;color:var(--ink)}
+.maint-rhythm-top{display:flex;align-items:center;gap:9px;margin:0 0 14px;min-height:44px}
+#modal .maint-rhythm-top h2{margin:0;flex:1;min-width:0;line-height:1.12;font:700 clamp(23px,6.3vw,30px)/1.12 Georgia,serif;letter-spacing:-.035em}
+.maint-back{height:44px;width:38px;flex:none;display:grid;place-items:center;background:transparent;color:var(--ink);font-size:30px;padding:0}
+.maint-add{min-height:44px;padding:7px 13px;flex:none;border-radius:9px;font-size:14px;white-space:nowrap}
+.maint-overview{display:flex;align-items:baseline;gap:12px;font-size:13px;color:var(--muted);padding:2px 5px}
+.maint-overview strong{font-size:15px;color:var(--ink)}
+.maint-tabs{display:flex;gap:14px;border-bottom:1px solid var(--line);margin:6px 0 16px}
+.maint-tabs button{padding:0 7px;min-height:44px;font:650 13px/1.2 system-ui,sans-serif;color:var(--muted);border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent}
+.maint-tabs button[aria-pressed=true]{color:var(--accent);border-bottom-color:currentColor}
+.maint-rhythm-group{margin:12px 0 18px}
+#modal .maint-rhythm-group h3{font:700 12px/1.3 system-ui,sans-serif;color:var(--muted);margin:0 0 7px 9px;letter-spacing:0;text-transform:none}
+.maint-rhythm-list{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:0 10px}
+.maint-rhythm-row{display:flex;align-items:center;gap:4px;padding:5px 0;border-bottom:1px solid var(--line);min-height:63px}
+.maint-rhythm-row:last-child{border-bottom:0}
+.maint-check{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--accent)}
+.maint-check span{border:1.5px solid var(--muted);border-radius:50%;width:23px;height:23px;display:grid;place-items:center;font-size:14px}
+.maint-check.is-done span{background:var(--accent);color:var(--card);border-color:var(--accent)}
+.maint-check:disabled{opacity:1}
+.maint-rhythm-detail{display:block;flex:1;min-width:0;background:none;color:var(--ink);text-align:left;border:0;border-radius:0;padding:4px 0}
+.maint-rhythm-title{display:block;font-weight:650;line-height:1.25;font-size:15px;overflow-wrap:anywhere}
+.maint-rhythm-detail small{display:block;color:var(--muted);font-size:11px;line-height:1.35;margin-top:2px}
+.maint-rhythm-detail small.maint-due{color:#9d472f;font-weight:650}
+body.dark .maint-rhythm-detail small.maint-due{color:#ffc0a8}
+.maint-chevron{flex:0 0 36px;width:36px;height:44px;padding:0;display:grid;place-items:center;background:none;color:var(--muted);font-size:22px}
+.maint-rhythm-settings{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:18px 0 3px}
+.maint-rhythm-settings button{width:100%;display:flex;align-items:center;gap:8px;padding:8px 12px;height:46px;color:var(--ink);background:none;text-align:left;font-size:13px;font-weight:650}
+.maint-rhythm-settings button span:last-child{margin-left:auto;color:var(--muted);font-size:22px}
+.maint-empty{padding:22px 12px;text-align:center;display:grid;justify-items:center;gap:8px;color:var(--muted)}
+.maint-note .maint-rhythm-row{min-height:60px}
+.maint-extra{margin:14px 0;padding:9px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.maint-extra summary{cursor:pointer;min-height:34px;color:var(--muted);font-size:13px;font-weight:650}
+.maint-enabled{display:flex!important;align-items:center;gap:9px;padding:8px 0}
+.maint-form-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.maint-form-actions button{min-height:44px}
+@media(max-width:360px){#modal .maint-rhythm-top h2{font-size:22px}.maint-rhythm-top{gap:4px}.maint-add{padding-inline:9px}}
+
+/* Illustrated newspaper launch, with readable live text rather than embedded lettering. */
+body[data-view="today"] #app .jay-tile.jay-tile-editorial{
+ position:relative;isolation:isolate;overflow:hidden;min-height:148px;margin:0 0 15px;padding:20px;
+ display:flex;justify-content:flex-start;align-items:center;border-radius:15px;border:0;
+ background-color:#18395a;background-image:linear-gradient(90deg,#0b2948f5 0%,#102e4de0 42%,#173b5c20 80%),url('/grind-dashboard-coast.webp');
+ background-position:center,right center;background-size:cover,cover;background-repeat:no-repeat;
+ color:#fff;text-align:left;
+}
+#app .jay-tile-editorial .jay-tile-copy{display:block;position:relative;flex:0 1 62%;color:#fff}
+#app .jay-tile-editorial .jay-tile-copy strong{font:700 clamp(26px,7.2vw,35px)/1.06 Georgia,serif;letter-spacing:-.035em;color:#fff;text-wrap:balance}
+#app .jay-tile-editorial .jay-tile-copy small{color:#f1f6ff;font:500 12px/1.35 system-ui,sans-serif;margin-top:10px;white-space:nowrap}
+#app .jay-tile-editorial .jay-tile-copy small span{font-size:17px;margin-left:3px}
+@media(min-width:801px){body[data-view="today"] #app .jay-tile.jay-tile-editorial{min-height:174px;background-position:center,right 52%}}
+.maint-rhythm-detail{display:flex;align-items:center;gap:4px}
+.maint-detail-copy{display:block;flex:1;min-width:0}
+.maint-chevron{flex:0 0 24px;width:24px;height:auto}
