@@ -40,3 +40,13 @@ assert.ok(next.includes('21°–25°')&&next.includes('22°–27°')&&next.inclu
 assert.ok(vm.runInContext("jayWeatherDaysHtml(daily,'2026-12-21')",context).includes('Forecast unavailable'));
 new vm.Script(fs.readFileSync('../dist/app.js','utf8'));
 console.log('PASS: 400 unique date-seeded game sets, unique Sudoku solutions, solvable slides, complete word groups, no word searches, exact two-day forecast selection and compiled app');
+const compactContext=vm.createContext({esc:String,URL});
+vm.runInContext(weather.slice(0,weather.indexOf('function jayTodaySection(')),compactContext);
+const compactMarkup=vm.runInContext("jayTodayCurrentHour=()=>23;jayTodayWeather({low:'17°C',high:'23°C',hourly:true,hours:[{time:'10 pm',temperature:'17.3°C',code:0,night:true},{time:'11 pm',temperature:'16.5°C',code:0,night:true}]})",compactContext);
+assert.ok(compactMarkup.includes('17°–23°'));
+assert.ok(compactMarkup.includes('aria-current="time"')&&compactMarkup.includes('>Now</span>'));
+assert.ok(!compactMarkup.includes('17.3°C')&&!compactMarkup.includes('16.5°C')&&!compactMarkup.includes('<dt>Low</dt>'));
+assert.ok(compactMarkup.includes('data-weather-tab="next"')&&compactMarkup.includes('aria-expanded="false"'));
+const css=fs.readFileSync('../public/jay-today.css','utf8');
+assert.ok(css.includes('.jay-weather .jay-hours::after{content:none!important'));
+console.log('PASS: single temperature range, rounded hourly values, flat current-hour label, compact controls, and no artificial trailing space');

@@ -32,8 +32,12 @@ async function bindGrindPush(paper) {
   const status = paper.querySelector('.grind-push-status');
   if (!grindPushSupported()) {
     if (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
-      status.textContent = 'In Safari, choose Share → Add to Home Screen. Open SideQuest from your Home Screen to enable edition alerts.';
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+      button.hidden=false;
+      button.title='How to enable edition alerts on iPhone';
+      button.setAttribute('aria-label',button.title);
+      button.addEventListener('click',()=>{status.textContent=status.textContent?'':'For alerts, open SideQuest in Safari, choose Share → Add to Home Screen, then open it from your Home Screen.'});
+    }
     return;
   }
   const setSubscription = value => {

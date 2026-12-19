@@ -78,9 +78,10 @@ function jayTodayHourStrip(hours, source = '') {
       const index = jayTodayTileHour(hour.time);
       const current = index === now;
       const label = index == null ? hour.time : (index % 12 || 12) + (index < 12 ? ' am' : ' pm');
+      const temp=compactJayTemp(hour.temperature);
       return `<li${hour.night ? ' class="jay-hour-night"' : ''}${index == null ? '' : ` data-hour="${index}"`}
         ${current ? 'aria-current="time"' : ''}>
-      <span class="jay-hour-time">${esc(label)}${current ? '<small>Now</small>' : ''}</span>${jayTodayHourIcon(hour)}<strong>${esc(hour.temperature ?? '–')}</strong>
+      <span class="jay-hour-time">${current ? 'Now' : esc(label)}</span>${jayTodayHourIcon(hour)}<strong>${esc(temp)}</strong>
       <span class="jay-hour-extra jay-hour-amount">${esc(hour.amount ?? '–')}</span>
       <span class="jay-hour-extra jay-note">${hour.rain == null ? '–' : esc(hour.rain) + ' rain'}</span>
       <span class="jay-hour-extra jay-hour-wind">${hour.wind ? `<span aria-hidden="true">≋</span> <span class="jay-visually-hidden">Wind </span>${esc(hour.wind)}` : '–'}</span>
@@ -101,18 +102,22 @@ function centerJayTodayHour(panel) {
   strip.scrollLeft += bounds.left + bounds.width / 2 - strip.getBoundingClientRect().left - strip.clientWidth / 2;
 }
 
+function compactJayTemp(value){
+  const m=String(value??'').trim().match(/^(-?\d+(?:\.\d+)?)(?:\s*°C?)?$/i);
+  return m?Math.round(Number(m[1]))+'°':'–';
+}
+
 function jayWeatherAtGlance(weather) {
   const summary = typeof weather.summary === 'string' ? weather.summary : '';
-  // Older editions stored their headline numbers in a single sentence.
   const low = weather.low ?? summary.match(/(-?\d+(?:\.\d+)?\s*°C?)\s+low\b/i)?.[1];
   const high = weather.high ?? summary.match(/(-?\d+(?:\.\d+)?\s*°C?)\s+high\b/i)?.[1];
-  const rainWindow = weather.rainWindow ?? summary.match(/(?:main )?rain window\s*[:–—]?\s*([^·|]+)/i)?.[1]?.trim();
-  const stats = [['Low', low], ['High', high], ['Rain timing', rainWindow]].filter(([, value]) => value);
-  return `${stats.length ? `<dl class="jay-weather-glance">${stats.map(([label, value]) =>
-    `<div class="${label==='Rain timing'?'jay-weather-extra':''}"><dt>${label}</dt><dd>${esc(value)}</dd></div>`
-  ).join('')}</dl>` : summary ? `<p class="jay-weather-summary">${esc(summary)}</p>` : ''}
-  ${weather.total ? `<p class="jay-rain-total"><strong>${esc(weather.total)}</strong> forecast rainfall</p>` : ''}
-  ${weather.outlook ? `<p class="jay-weather-outlook">${esc(weather.outlook)}</p>` : ''}`;
+  return `<span class="jay-weather-range" aria-label="Low ${esc(compactJayTemp(low))}, high ${esc(compactJayTemp(high))}">${esc(compactJayTemp(low))}–${esc(compactJayTemp(high))}</span>`;
+}
+
+function jayWeatherExtra(weather){
+  if(!weather)return '';
+  const rain=weather.rainWindow??(typeof weather.summary==='string'?weather.summary.match(/(?:main )?rain window\s*[:–—]?\s*([^·|]+)/i)?.[1]?.trim():null);
+  return `<div class="jay-weather-extra jay-weather-extra-summary">${rain?`<span>${esc(rain)}</span>`:''}${weather.total?`<span>${esc(weather.total)} forecast rain</span>`:''}${weather.outlook?`<span>${esc(weather.outlook)}</span>`:''}</div>`;
 }
 
 const jayTodayHourlySource = 'https://open-meteo.com/en/docs';
@@ -145,7 +150,7 @@ function jayWeatherDaysHtml(daily,date){
     const label=new Intl.DateTimeFormat('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(day+'T12:00Z'));
     if(i<0)return `<article class="jay-next-day"><strong>${esc(label)}</strong><small>Forecast unavailable</small></article>`;
     const [symbol,condition]=jayTodayCondition(daily.weather_code?.[i],false);
-    return `<article class="jay-next-day"><strong>${offset===1?'Tomorrow':'Following day'} <small>${esc(label)}</small></strong><div class="jay-next-temp"><span role="img" aria-label="${esc(condition)}">${symbol||'–'}</span><b>${fmt(daily.temperature_2m_min?.[i],'°')}–${fmt(daily.temperature_2m_max?.[i],'°')}</b></div><small>${esc(condition)}</small><div class="jay-next-stats"><span>Peak rain chance <b>${fmt(daily.precipitation_probability_max?.[i],'%')}</b></span><span>Rain <b>${fmt(daily.precipitation_sum?.[i],' mm',false)}</b></span><span>Max wind <b>${fmt(daily.wind_speed_10m_max?.[i],' km/h')}</b></span></div></article>`;
+    return `<article class="jay-next-day"><strong>${offset===1?'Tomorrow':'Following day'} <small>${esc(label)}</small></strong><div class="jay-next-temp"><span role="img" aria-label="${esc(condition)}" title="${esc(condition)}">${symbol||'–'}</span><b>${fmt(daily.temperature_2m_min?.[i],'°')}–${fmt(daily.temperature_2m_max?.[i],'°')}</b></div><div class="jay-next-stats"><span>Peak rain chance <b>${fmt(daily.precipitation_probability_max?.[i],'%')}</b></span><span>Rain <b>${fmt(daily.precipitation_sum?.[i],' mm',false)}</b></span><span>Max wind <b>${fmt(daily.wind_speed_10m_max?.[i],' km/h')}</b></span></div></article>`;
   }).join('');
 }
 
@@ -154,14 +159,14 @@ function jayTodayWeather(weather) {
   return `<section class="jay-section jay-weather">
     <header class="jay-weather-header">
       <h3>Albion Park weather</h3>
+      <button class="jay-weather-toggle" type="button" aria-expanded="false">Details <span aria-hidden="true">⌄</span></button>
       ${jayTodayWeatherSources(weather)}
     </header>
-    <div class="jay-weather-tabs" role="group" aria-label="Forecast range"><button type="button" data-weather-tab="today" aria-pressed="true">Today</button><button type="button" data-weather-tab="next" aria-pressed="false">Next 2 days</button></div>
+    <div class="jay-weather-summary-row"><div class="jay-live-glance">${weather?jayWeatherAtGlance(weather):''}</div><div class="jay-weather-tabs" role="group" aria-label="Forecast range"><button type="button" data-weather-tab="today" aria-pressed="true">Today</button><button type="button" data-weather-tab="next" aria-pressed="false">Next 2 days</button></div></div>
     <div class="jay-weather-today">
-      ${weather ? jayWeatherAtGlance(weather) : '<div class="jay-live-glance"></div>'}
-      <div class="jay-weather-controls"><button class="jay-weather-toggle" type="button" aria-expanded="false">More detail ⌄</button></div>
       <div class="jay-hourly">${hourly ? jayTodayHourStrip(weather.hours) : '<p class="jay-note" role="status">Loading hourly forecast…</p>'}</div>
       <p class="jay-weather-key" hidden>Rain amount · rain chance · wind</p>
+      ${jayWeatherExtra(weather)}
     </div>
     <div class="jay-weather-next" hidden><div class="jay-next-grid"><p class="jay-note" role="status">Loading the next two days…</p></div></div>
   </section>`;
@@ -171,18 +176,18 @@ function jayBindWeather(panel){
   const weather=panel.querySelector('.jay-weather');if(!weather||weather.dataset.bound)return;
   weather.dataset.bound='yes';const tabs=[...weather.querySelectorAll('[data-weather-tab]')],today=weather.querySelector('.jay-weather-today'),next=weather.querySelector('.jay-weather-next'),toggle=weather.querySelector('.jay-weather-toggle');
   tabs.forEach(button=>button.addEventListener('click',()=>{
-    const showNext=button.dataset.weatherTab==='next';tabs.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));today.hidden=showNext;next.hidden=!showNext;
+    const showNext=button.dataset.weatherTab==='next';tabs.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));today.hidden=showNext;next.hidden=!showNext;toggle.hidden=showNext;weather.classList.toggle('jay-show-next',showNext);
     if(!showNext)centerJayTodayHour(panel);
   }));
   toggle.addEventListener('click',()=>{
-    const expand=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(expand));toggle.textContent=expand?'Less detail ⌃':'More detail ⌄';weather.classList.toggle('jay-weather-expanded',expand);weather.querySelector('.jay-weather-key').hidden=!expand;
+    const expand=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(expand));toggle.textContent=expand?'Details ⌃':'Details ⌄';weather.classList.toggle('jay-weather-expanded',expand);weather.querySelector('.jay-weather-key').hidden=!expand;
     panel.classList.toggle('jay-weather-expanded',expand);centerJayTodayHour(panel);
   });
 }
 
 function jayLiveGlance(forecast,date){
-  const d=forecast.daily||{},i=d.time?.indexOf(date)??-1,num=n=>Number.isFinite(n)?Math.round(n)+'°C':'–';
-  return i<0?'':`<dl class="jay-weather-glance"><div><dt>Low</dt><dd>${num(d.temperature_2m_min?.[i])}</dd></div><div><dt>High</dt><dd>${num(d.temperature_2m_max?.[i])}</dd></div></dl>`;
+  const d=forecast.daily||{},i=d.time?.indexOf(date)??-1;
+  return i<0?'':jayWeatherAtGlance({low:d.temperature_2m_min?.[i],high:d.temperature_2m_max?.[i]});
 }
 
 function jayTodayHourlyValues(hourly, date) {
@@ -237,7 +242,7 @@ async function loadJayTodayHourly(panel, date) {
     const summary = panel.querySelector('.sidequest-weather-summary');
     if (summary) summary.innerHTML = sideQuestWeatherSummary(forecast, date);
     if(next)next.innerHTML=jayWeatherDaysHtml(forecast.daily,date);
-    const glance=panel.querySelector('.jay-live-glance');if(glance&&!summary)glance.innerHTML=jayLiveGlance(forecast,date);
+    const glance=panel.querySelector('.jay-live-glance');if(glance){const range=jayLiveGlance(forecast,date);if(range)glance.innerHTML=range;}
     const sources=panel.querySelector('.jay-weather-sources'),hourlyLink=jayTodayLink('Open-Meteo · Hourly and 3-day forecast',jayTodayHourlySource);
     if(sources){const links=sources.querySelector('.jay-weather-source-links');if(![...links.querySelectorAll('a')].some(link=>link.href===jayTodayHourlySource))links.insertAdjacentHTML('beforeend',hourlyLink);sources.hidden=false;}
     const hours=Array.isArray(forecast.hourly?.time)?jayTodayHourlyValues(forecast.hourly,date):[];

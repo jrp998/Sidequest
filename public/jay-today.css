@@ -483,3 +483,44 @@ body:has(.jay-paper) { overflow: hidden; }
 .jay-weather-glance{grid-template-columns:repeat(2,minmax(0,1fr))}
 .jay-weather-expanded .jay-weather-glance{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:360px){.grind-puzzle-card{padding:9px}.grind-group-grid{gap:3px}.grind-group-grid button{font-size:9px;padding:4px 1px}.grind-puzzle-tabs button{min-width:76px}}
+
+/* Final weather treatment: a newspaper strip, not a stack of cards. */
+.jay-paper .jay-section.jay-weather,.sidequest-weather .jay-section.jay-weather{padding:8px 0 10px;border:0;border-block:1px solid var(--jay-rule);border-radius:0;background:transparent;min-width:0}
+.jay-weather .jay-weather-header{gap:2px;min-height:44px;margin:0;border:0}
+.jay-weather .jay-weather-header h3{flex:1;min-width:0;font:750 13px/1.2 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:inherit}
+.jay-weather .jay-weather-toggle{flex:none;min-height:44px;min-width:44px;font:650 12px/1.1 system-ui,sans-serif;background:none;border:0;border-radius:0;color:var(--jay-accent);padding:0 4px;white-space:nowrap}
+.jay-weather .jay-weather-toggle span{font-size:14px}
+.jay-weather .jay-weather-sources{flex:none}
+.jay-weather .jay-weather-sources summary{width:36px;height:44px}
+.jay-weather .jay-weather-sources svg{width:16px;height:16px}
+.jay-weather-summary-row{display:flex;align-items:center;justify-content:space-between;min-height:38px;gap:8px;font-family:system-ui,sans-serif;border-bottom:1px solid var(--jay-rule)}
+.jay-weather-range{color:inherit;font-size:24px;font-weight:750;letter-spacing:-.05em;white-space:nowrap;line-height:1.05}
+.jay-show-next .jay-live-glance{visibility:hidden}
+.jay-weather .jay-weather-tabs{display:flex;align-items:stretch;gap:10px;margin:0 0 -1px auto;padding:0;background:transparent;border:0;border-radius:0;flex-shrink:0}
+.jay-weather .jay-weather-tabs button{min-height:44px;padding:0 2px;background:none;color:var(--jay-muted);border:0;border-bottom:2px solid transparent;border-radius:0;font-size:12px;font-weight:600;white-space:nowrap}
+.jay-weather .jay-weather-tabs button[aria-pressed=true]{color:var(--jay-accent);font-weight:750;background:none;border-bottom-color:currentColor}
+.jay-weather .jay-hourly{margin:5px 0 0}
+.jay-weather .jay-hours{--jay-hour-width:54px;gap:0;margin:0;padding:0 0 3px;scroll-snap-type:none;scrollbar-width:none}
+.jay-weather .jay-hours::-webkit-scrollbar{display:none}
+.jay-weather .jay-hours::before,.jay-weather .jay-hours::after{content:none!important;display:none!important}
+.jay-weather .jay-hours li,.jay-weather .jay-hours li:last-child{padding:7px 2px 6px;gap:2px;border:0;background:none;border-radius:0;outline:0}
+.jay-weather .jay-hours li[aria-current=time]{background:rgba(80,126,190,.11);color:var(--jay-accent);border-radius:7px;outline:0}
+.jay-weather .jay-hour-time{font-size:11px;color:var(--jay-muted);font-weight:500;line-height:1.2}
+.jay-weather .jay-hours li[aria-current=time] .jay-hour-time{color:var(--jay-accent);font-weight:750}
+.jay-weather .jay-hour-icon{font-size:21px;min-height:25px;line-height:1.1}
+.jay-weather .jay-hours li strong{font-size:17px;font-weight:650;line-height:1.2}
+.jay-weather.jay-weather-expanded .jay-hours{--jay-hour-width:88px}
+.jay-weather .jay-hour-wind{border:0;margin:0;padding:0}
+.jay-weather-extra-summary{font:12px/1.5 system-ui,sans-serif;color:var(--jay-muted);display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px}
+.jay-weather-extra-summary:empty{display:none}
+.jay-weather .jay-next-grid{display:block}
+.jay-weather .jay-next-day,.dark .sidequest-weather .jay-next-day{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px;padding:10px 0;border:0;border-radius:0;background:none}
+.jay-weather .jay-next-day+.jay-next-day{border-top:1px solid var(--jay-rule)}
+.jay-weather .jay-next-day>strong{font-size:13px}
+.jay-weather .jay-next-temp{font-size:21px;gap:5px;justify-content:flex-end}
+.jay-weather .jay-next-temp b{font-size:19px;letter-spacing:-.04em}
+.jay-weather .jay-next-stats{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 9px;font-size:10px;color:var(--jay-muted)}
+.jay-weather .jay-next-stats span{gap:4px;display:inline-flex}
+.jay-weather .jay-next-stats b{color:inherit}
+.dark .sidequest-weather .jay-weather-source-links{background:var(--card);color:var(--ink)}
+@media(max-width:340px){.jay-weather .jay-weather-header h3{font-size:12px}.jay-weather .jay-hours{--jay-hour-width:49px}.jay-weather .jay-weather-tabs{gap:8px}.jay-weather-range{font-size:21px}}

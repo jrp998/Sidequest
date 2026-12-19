@@ -1,4 +1,4 @@
-const CACHE='sidequest-shell-7';
+const CACHE='sidequest-shell-8';
 const SHELL=['/','/app.js','/jay-today.css','/sidequest-blue.css'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);for(const p of SHELL){try{const r=await fetch(p,{cache:'reload'});if(r.ok&&!r.redirected)await c.put(p,r)}catch{}}await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('sidequest-shell-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
