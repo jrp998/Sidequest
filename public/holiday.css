@@ -1,0 +1,44 @@
+/* Native SideQuest colours and responsive navigation. */
+.holiday-page{max-width:900px;margin:16px auto 0;display:grid;gap:14px}
+.holiday-hero{border:1px solid var(--line);background:var(--sage);border-radius:18px;padding:22px}
+.holiday-date{font-size:14px;font-weight:600;color:var(--muted)}
+.holiday-hero h1{font:700 clamp(28px,7vw,44px)/1.04 Georgia,serif;letter-spacing:-.8px;margin:8px 0 12px;color:var(--ink)}
+.holiday-hero ul{margin:0;padding-left:20px;display:grid;gap:5px;font-size:16px}
+.holiday-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.holiday-stats>div{display:grid;gap:2px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px}
+.holiday-stats strong{font:700 26px/1.1 system-ui,sans-serif;color:var(--ink)}
+.holiday-stats span{font-size:14px;color:var(--muted)}
+.holiday-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.holiday-tools label{font-weight:600;font-size:14px}
+.holiday-tools select{flex:1;min-width:100px;max-width:280px;padding:8px 12px;font-size:15px}
+.holiday-tools button{margin-left:auto}
+.holiday-panel{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px}
+.holiday-panel>header,.holiday-panel>summary{display:flex;gap:8px;align-items:center;min-height:38px}
+.holiday-panel>summary{cursor:pointer;list-style:none}
+.holiday-panel>summary::-webkit-details-marker{display:none}
+.holiday-panel h2{font:700 22px/1.2 Georgia,serif;letter-spacing:-.25px;flex:1;min-width:0}
+.holiday-count{color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap}
+.holiday-chevron{font-size:28px;line-height:1;color:var(--muted)}
+.holiday-panel[open] .holiday-chevron{transform:rotate(90deg)}
+.holiday-section-note{color:var(--muted);font-size:14px;margin:4px 0 12px}
+.holiday-group{padding:6px 0}
+.holiday-group+.holiday-group{border-top:1px solid var(--line)}
+.holiday-group h3{font-size:14px;font-weight:700;color:var(--accent);margin:5px 0}
+.holiday-row{display:flex;align-items:center;gap:6px;min-height:47px;border-bottom:1px solid var(--line);padding:6px 0}
+.holiday-row:last-child{border-bottom:0}
+.holiday-check{flex:1;min-width:0;display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.holiday-check input{flex:none;width:21px;height:21px;accent-color:var(--accent);margin:1px 0 0}
+.holiday-check strong{font-size:16px;line-height:1.35;font-weight:550;overflow-wrap:anywhere}
+.holiday-check small{display:block;color:var(--muted);font-size:14px;line-height:1.4;margin-top:3px;overflow-wrap:anywhere}
+.holiday-check .holiday-detail{white-space:pre-wrap}
+.holiday-done .holiday-check strong{text-decoration:line-through;color:var(--muted)}
+.holiday-edit{background:transparent;color:var(--muted);min-width:35px;min-height:36px;font-size:21px;border-radius:9px}
+.holiday-edit:hover{background:var(--sage)}
+.holiday-rhythm-row{border-bottom:1px solid var(--line);padding:9px 0;font-size:15px}
+.holiday-rhythm-row:last-child{border:0}
+.holiday-rhythm-row p{color:var(--muted);font-size:14px;margin-top:3px}
+.holiday-footer{font-size:14px;color:var(--muted);padding:8px 0}
+.holiday-footer p{margin-bottom:7px}
+.holiday-more p{margin-top:5px}
+@media(max-width:800px){.holiday-page{margin-top:12px}.holiday-hero{padding:17px}.holiday-panel{padding:12px}.holiday-stats>div{padding:10px}nav.tabs .tab.holiday-tab{font-size:11px;min-width:0}}
+@media(max-width:350px){nav.tabs .tabs-inner:has(.holiday-tab){gap:1px}nav.tabs .tabs-inner:has(.holiday-tab) .tab{font-size:10px;padding-inline:1px}}
